@@ -401,7 +401,10 @@
     <div class="agent-meta" id="noteModalTotals" style="font-size:13px; color:#cbd3dd;"></div>
     <input type="hidden" id="noteBal" value="">
     <div class="reel-field">
-      <label data-i18n="note_bal_label">လက်ကျန် (ကျန်ငွေ)</label>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <label data-i18n="note_bal_label" style="margin-bottom:0;">အကျန်</label>
+        <button class="btn btn-outline" id="noteSignBtn" onclick="toggleNoteSign()" style="padding:4px 16px; font-size:18px; font-weight:700; line-height:1;">+</button>
+      </div>
       <div class="reels amount-box" id="reels-notebal"></div>
     </div>
     <div class="reel-hint" data-i18n="reel_hint">ဂဏန်းကို အပေါ်/အောက် ပွတ်ဆွဲပါ · အပေါ်နှိပ်ရင် +1 · အောက်နှိပ်ရင် −1</div>
@@ -548,7 +551,7 @@ const STR = {
     user_tag: 'ထိုးသား', akan_tag: 'အကန်', setting_3d: '3D Setting',
     comm3d_label: 'ကော်% (3D)', rate3d_label: 'အဆ (ပေါက်ချေး)', tote_fixed: 'တွဒ်ဆ (Tote) — 10 ဆ ပုံသေ',
     cancel_btn: 'ပယ်ဖျက်', close_btn: 'ပိတ်မည်',
-    col_name: 'အမည်', col_bet: 'ထိုးငွေ', col_payout: 'ပေါက်', col_tote: 'တွဒ်', col_net: 'အကျန်', col_balance: 'လက်ကျန်',
+    col_name: 'အမည်', col_bet: 'ထိုးငွေ', col_payout: 'ပေါက်', col_tote: 'တွဒ်', col_net: 'အကျန်', col_balance: 'အကျန်',
     total_col: 'Total', grand_total: 'စုစုပေါင်း', not_entered: 'မရိုက်ရသေးပါ',
     echo_bet: 'ထိုးငွေ ', echo_hit: ' · ပေါက် ', echo_tote: ' · တွဒ် ',
     toast_saved: '✅ သိမ်းပြီးပါပြီ', toast_deleted: '🗑️ ဖျက်ပြီးပါပြီ',
@@ -558,7 +561,7 @@ const STR = {
     modal_new: 'အကောင့်အသစ် ထည့်ရန်', modal_edit: 'အကောင့် ပြင်ဆင်ရန်', current_tag: '(လက်ရှိ)',
     agent_meta: 'ကော်: ', agent_meta_rate: '% · အဆ: ', agent_meta_3d: ' · 3D: ', agent_meta_3d_sep: '% / ',
     note_title: 'Note — စုစုပေါင်း + လက်ကျန်', note_empty: 'အကောင့်များ မရှိသေးပါ။',
-    note_bal_label: 'လက်ကျန် (ကျန်ငွေ)', note_settled: 'ငွေရှင်းပြီး', note_unsettled: 'မရှင်းသေးဘူး',
+    note_bal_label: 'အကျန်', note_settled: 'ငွေရှင်းပြီး', note_unsettled: 'မရှင်းသေးဘူး',
     note_edit_suffix: ' — ပြင်ဆင်ရန်',
     setting_title: 'Setting', setting_lang: 'ဘာသာစကား', setting_pin: 'ပက်ဝက် (App Lock)',
     pin_set: 'ပက်ဝက် သတ်မှတ်မယ်', pin_change: 'ပက်ဝက် ပြောင်းမယ် / ဖြုတ်မယ်',
@@ -596,7 +599,7 @@ const STR = {
     user_tag: 'Player', akan_tag: 'Dealer', setting_3d: '3D Setting',
     comm3d_label: 'Commission % (3D)', rate3d_label: 'Payout × (3D)', tote_fixed: 'Tote — fixed ×10',
     cancel_btn: 'Cancel', close_btn: 'Close',
-    col_name: 'Name', col_bet: 'Bet', col_payout: 'Hit', col_tote: 'Tote', col_net: 'Net', col_balance: 'Balance',
+    col_name: 'Name', col_bet: 'Bet', col_payout: 'Hit', col_tote: 'Tote', col_net: 'Net', col_balance: 'Adj.',
     total_col: 'Total', grand_total: 'Grand total', not_entered: 'Not entered yet',
     echo_bet: 'Bet ', echo_hit: ' · Hit ', echo_tote: ' · Tote ',
     toast_saved: '✅ Saved', toast_deleted: '🗑️ Deleted',
@@ -606,7 +609,7 @@ const STR = {
     modal_new: 'Add account', modal_edit: 'Edit account', current_tag: '(current)',
     agent_meta: 'Comm: ', agent_meta_rate: '% · ×', agent_meta_3d: ' · 3D: ', agent_meta_3d_sep: '% / ',
     note_title: 'Note — Totals + Balances', note_empty: 'No accounts yet.',
-    note_bal_label: 'Balance (remaining)', note_settled: 'Settled', note_unsettled: 'Not settled',
+    note_bal_label: 'Adjustment', note_settled: 'Settled', note_unsettled: 'Not settled',
     note_edit_suffix: ' — Edit',
     setting_title: 'Settings', setting_lang: 'Language', setting_pin: 'PIN (App Lock)',
     pin_set: 'Set PIN', pin_change: 'Change / remove PIN',
@@ -900,8 +903,9 @@ function renderReport() {
 }
 
 // ---------- LONG-PRESS (ဖိပြင် — hidden edit, no visible button) ----------
-// Long-press a 2D report cell to jump straight to editing that shift;
-// long-press a Note row to edit its balance / settled state.
+// Long-press a 2D report cell to edit it: detail modal when both shifts have
+// data (tap the shift to fix), else straight to the shift that has data.
+// Long-press a Note row to edit its balance / settled state.
 let lpTimer = 0;
 let lpStartX = 0, lpStartY = 0;
 function lpStart(e, kind, id, date) {
@@ -919,9 +923,11 @@ function lpFire(kind, id, date) {
   if (kind === 'cell') { lpEditCell(id, date); return; }
 }
 function lpEditCell(agentId, date) {
-  // Direct to the entry form, skipping the detail modal:
-  // evening if it has data, else morning (or morning when empty).
+  // Both shifts have data -> show the detail modal so he picks morning or evening.
+  // Only one has data -> jump straight to it. None -> morning form (to add).
+  let m = entries.find(e => e.date === date && e.shift === 'morning' && e.agentId === agentId);
   let ev = entries.find(e => e.date === date && e.shift === 'evening' && e.agentId === agentId);
+  if (m && ev) { showDayDetail(agentId, date); return; }
   editShiftFromDetail(agentId, date, ev ? 'evening' : 'morning');
 }
 
@@ -1106,11 +1112,13 @@ function editTd3FromDetail(agentId, date) {
 // Totals are AUTO-computed from the ledger (all-time nets) by noteTotalsFor.
 // If Po picks hand-typed totals instead, this one function returns
 // note.manual[a.id] and the edit modal's 2D/3D cells become editable.
-function noteTotalsFor(a) {
+function noteTotalsFor(a, balOverride) {
   let t2 = 0, t3 = 0;
   entries.forEach(e => { if (e.agentId === a.id) t2 += netFor(a, e.bet, e.payout); });
   td3Entries.forEach(e => { if (e.agentId === a.id) t3 += netFor3d(a, e.bet, e.payout, e.tote); });
-  return { d2: t2, d3: t3, total: t2 + t3 };
+  // အကျန် is a signed adjustment: it ADDS to (or SUBTRACTS from) the Total.
+  let bal = (balOverride !== undefined) ? balOverride : (noteBalance(a) || 0);
+  return { d2: t2, d3: t3, bal: bal, total: t2 + t3 + bal };
 }
 function noteBalance(a) {
   let v = note.balances[a.id];
@@ -1135,11 +1143,11 @@ function renderNote() {
     let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
     let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
     let lp = `onpointerdown="lpStart(event, 'note', '${a.id}')" onpointermove="lpMove(event)" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false"`;
-    rows += `<tr class="note-row${settled ? ' note-settled' : ''}" ${lp}><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td><td class="${cls(nt.d2)}">${sign(nt.d2)}${nt.d2.toLocaleString()}</td><td class="${cls(nt.d3)}">${sign(nt.d3)}${nt.d3.toLocaleString()}</td><td class="${cls(nt.total)}">${sign(nt.total)}${nt.total.toLocaleString()}</td><td>${bal === null ? '-' : bal.toLocaleString()}</td></tr>`;
+    rows += `<tr class="note-row${settled ? ' note-settled' : ''}" ${lp}><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td><td class="${cls(nt.d2)}">${sign(nt.d2)}${nt.d2.toLocaleString()}</td><td class="${cls(nt.d3)}">${sign(nt.d3)}${nt.d3.toLocaleString()}</td><td class="${cls(nt.bal)}">${bal === null ? '-' : sign(nt.bal) + nt.bal.toLocaleString()}</td><td class="${cls(nt.total)}">${sign(nt.total)}${nt.total.toLocaleString()}</td></tr>`;
   });
-  rows += `<tr><td class="name-cell">${t('grand_total')}</td><td class="${cls(g2)}"><b>${sign(g2)}${g2.toLocaleString()}</b></td><td class="${cls(g3)}"><b>${sign(g3)}${g3.toLocaleString()}</b></td><td class="${cls(gT)}"><b>${sign(gT)}${gT.toLocaleString()}</b></td><td><b>${hasBal ? gB.toLocaleString() : '-'}</b></td></tr>`;
+  rows += `<tr><td class="name-cell">${t('grand_total')}</td><td class="${cls(g2)}"><b>${sign(g2)}${g2.toLocaleString()}</b></td><td class="${cls(g3)}"><b>${sign(g3)}${g3.toLocaleString()}</b></td><td class="${cls(gB)}"><b>${hasBal ? sign(gB) + gB.toLocaleString() : '-'}</b></td><td class="${cls(gT)}"><b>${sign(gT)}${gT.toLocaleString()}</b></td></tr>`;
   document.getElementById('noteTable').innerHTML =
-    `<thead><tr><th>${t('col_name')}</th><th>2D</th><th>3D</th><th>${t('total_col')}</th><th>${t('col_balance')}</th></tr></thead><tbody>${rows}</tbody>`;
+    `<thead><tr><th>${t('col_name')}</th><th>2D</th><th>3D</th><th>${t('col_balance')}</th><th>${t('total_col')}</th></tr></thead><tbody>${rows}</tbody>`;
 }
 
 // ---------- NOTE EDIT (long-press a row) ----------
@@ -1150,16 +1158,21 @@ function openNoteEdit(agentId) {
   if (!a) return;
   noteEditAgentId = agentId;
   noteEditSettled = !!note.settled[agentId];
-  let nt = noteTotalsFor(a);
+  paintNoteModalTotals();
+  let bal = noteBalance(a);
+  noteBalSetReels(bal === null ? 0 : bal);
+  paintNoteSettledBtn();
+  document.getElementById('noteModalBg').classList.add('show');
+}
+function paintNoteModalTotals(balOverride) {
+  let a = agents.find(x => x.id === noteEditAgentId);
+  if (!a) return;
+  let nt = noteTotalsFor(a, balOverride);
   document.getElementById('noteModalTitle').textContent = a.name + t('note_edit_suffix');
   document.getElementById('noteModalTotals').textContent =
     '2D ' + (nt.d2 > 0 ? '+' : '') + nt.d2.toLocaleString() +
     ' · 3D ' + (nt.d3 > 0 ? '+' : '') + nt.d3.toLocaleString() +
     ' · ' + t('total_col') + ' ' + (nt.total > 0 ? '+' : '') + nt.total.toLocaleString();
-  let bal = noteBalance(a);
-  noteBalSetReels(bal === null ? 0 : bal);
-  paintNoteSettledBtn();
-  document.getElementById('noteModalBg').classList.add('show');
 }
 function paintNoteSettledBtn() {
   let b = document.getElementById('noteSettledBtn');
@@ -1175,20 +1188,36 @@ function closeNoteModal() {
   document.getElementById('noteModalBg').classList.remove('show');
 }
 function noteBalSetReels(v) {
+  noteEditSign = v < 0 ? -1 : 1;
+  paintNoteSignBtn();
   document.getElementById('noteBal').value = v;
   let strips = reelEls['notebal'] || [];
   let n = strips.length;
+  let av = Math.abs(v);
   for (let i = 0; i < n; i++) {
     let place = Math.pow(10, n - 1 - i);
-    setReelDigit(strips[i], Math.floor(v / place) % 10);
+    setReelDigit(strips[i], Math.floor(av / place) % 10);
   }
   paintReels('notebal');
   updateNoteBalEcho();
 }
 function updateNoteBalEcho() {
-  let v = reelsValue('notebal');
+  let v = noteEditSign * reelsValue('notebal');
   document.getElementById('noteBal').value = v;
-  document.getElementById('noteBalEcho').textContent = t('col_balance') + ' ' + v.toLocaleString();
+  document.getElementById('noteBalEcho').textContent = t('col_balance') + ' ' + sign(v) + v.toLocaleString();
+  paintNoteModalTotals(v);
+}
+let noteEditSign = 1;
+function toggleNoteSign() {
+  noteEditSign = -noteEditSign;
+  paintNoteSignBtn();
+  updateNoteBalEcho();
+}
+function paintNoteSignBtn() {
+  let b = document.getElementById('noteSignBtn');
+  if (!b) return;
+  b.textContent = noteEditSign < 0 ? '−' : '+';
+  b.className = 'btn ' + (noteEditSign < 0 ? 'btn-gold' : 'btn-outline');
 }
 function syncNoteBalFromReels() {
   paintReels('notebal');
@@ -1196,7 +1225,7 @@ function syncNoteBalFromReels() {
 }
 function saveNoteEdit() {
   if (!noteEditAgentId) return;
-  let v = reelsValue('notebal');
+  let v = noteEditSign * reelsValue('notebal');
   note.balances[noteEditAgentId] = v;
   if (noteEditSettled) note.settled[noteEditAgentId] = true;
   else delete note.settled[noteEditAgentId];
