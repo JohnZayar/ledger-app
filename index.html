@@ -10,14 +10,12 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pyidaungsu', 'Myanmar Text', sans-serif; -webkit-tap-highlight-color: transparent; }
   html, body { width: 100%; min-height: 100%; background: #0a0e14; color: #e8eaed; }
   body { padding-bottom: 24px; }
-
-  header { position: sticky; top: 0; z-index: 50; background: #10151f; border-bottom: 1px solid #1f2937; padding: 14px 16px 0; }
-  header h1 { font-size: 17px; color: #f0b429; font-weight: 700; margin-bottom: 10px; letter-spacing: 0.3px; }
-  nav { display: flex; gap: 6px; }
-  nav button { flex: 1; background: none; border: none; color: #8b94a3; font-size: 12px; padding: 10px 2px; border-bottom: 2px solid transparent; font-weight: 600; }
-  nav button.active { color: #f0b429; border-bottom-color: #f0b429; }
-
+  header { position: sticky; top: 0; z-index: 50; background: #10151f; border-bottom: 1px solid #1f2937; padding: 14px 16px; }
+  header h1 { font-size: 17px; color: #f0b429; font-weight: 700; letter-spacing: 0.3px; }
+  header .sub { font-size: 11px; color: #8b94a3; margin-top: 2px; }
   main { padding: 14px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
   .card { background: #10151f; border: 1px solid #1f2937; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
   .row { display: flex; gap: 8px; align-items: center; }
   .row + .row { margin-top: 10px; }
@@ -27,9 +25,16 @@
   .btn { display: inline-block; text-align: center; border: none; border-radius: 6px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
   .btn-gold { background: #f0b429; color: #10151f; }
   .btn-outline { background: none; border: 1px solid #2a3341; color: #cbd3dd; }
-  .btn-danger { background: none; border: 1px solid #a83244; color: #f28a9a; }
   .btn-block { width: 100%; }
-
+  .back-btn { background: none; border: none; color: #f0b429; font-size: 14px; font-weight: 700; padding: 4px 8px 4px 0; cursor: pointer; white-space: nowrap; }
+  .screen-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .screen-head h2 { font-size: 16px; color: #f0b429; margin: 0; }
+  .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .home-btn { background: #10151f; border: 1px solid #2a3341; border-radius: 12px; padding: 24px 8px 20px; text-align: center; cursor: pointer; }
+  .home-btn:active { border-color: #f0b429; }
+  .home-btn .hb-icon { font-size: 28px; display: block; margin-bottom: 8px; }
+  .home-btn .hb-title { font-size: 17px; font-weight: 700; color: #f0b429; }
+  .home-btn .hb-sub { font-size: 11px; color: #8b94a3; margin-top: 4px; }
   .agent-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #1f2937; }
   .agent-item:last-child { border-bottom: none; }
   .agent-name { font-weight: 700; font-size: 15px; }
@@ -37,39 +42,64 @@
   .tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 3px; margin-left: 6px; font-weight: 700; }
   .tag-user { background: #1e3a5f; color: #7cc0ff; }
   .tag-akan { background: #5f2f1e; color: #ffab7c; }
+  .demo-badge { display: inline-block; font-size: 10px; background: #5f2f1e; color: #ffab7c; padding: 2px 8px; border-radius: 10px; margin-left: 6px; font-weight: 700; }
   .icon-btn { background: none; border: none; font-size: 17px; padding: 4px 6px; cursor: pointer; }
-
-  .entry-block { border-bottom: 1px solid #1f2937; padding: 12px 0; }
-  .entry-block:last-child { border-bottom: none; }
   .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-
+  .entry-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
   .shift-toggle { display: flex; background: #0a0e14; border: 1px solid #2a3341; border-radius: 6px; overflow: hidden; }
-  .shift-toggle button { flex: 1; background: none; border: none; color: #8b94a3; padding: 9px 0; font-size: 13px; font-weight: 600; }
+  .shift-toggle button { flex: 1; background: none; border: none; color: #8b94a3; padding: 9px 0; font-size: 13px; font-weight: 600; cursor: pointer; }
   .shift-toggle button.active { background: #f0b429; color: #10151f; }
-
+  .agent-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; border-bottom: 1px solid #1f2937; cursor: pointer; }
+  .agent-row:last-child { border-bottom: none; }
+  .agent-row .saved { font-size: 11.5px; color: #8b94a3; margin-top: 2px; }
+  .agent-row .chev { color: #5b6577; font-size: 16px; }
+  .net-preview { background: #0a0e14; border: 1px solid #2a3341; border-radius: 6px; padding: 10px; margin-top: 12px; font-size: 13px; display: flex; justify-content: space-between; }
+  .echo { font-size: 16px; font-weight: 700; color: #e8eaed; margin-top: 12px; text-align: center; }
   .rep-scroll { overflow-x: auto; border: 1px solid #1f2937; border-radius: 8px; }
-  table.rep { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 12px; }
-  table.rep th, table.rep td { border: 1px solid #1f2937; padding: 8px 6px; text-align: center; white-space: nowrap; }
-  table.rep thead th { background: #161d29; color: #7ea8ff; font-size: 12px; }
-  table.rep td.name-cell { text-align: left; font-weight: 700; background: #0d1219; position: sticky; left: 0; }
-  table.rep td.bp-cell { color: #cbd3dd; font-size: 11.5px; }
+  table.rep { border-collapse: collapse; width: 100%; font-size: 11px; }
+  table.rep th, table.rep td { border: 1px solid #1f2937; padding: 6px 3px; text-align: center; white-space: nowrap; }
+  table.rep thead th { background: #161d29; color: #7ea8ff; font-size: 11px; }
+  table.rep td.name-cell { text-align: left; font-weight: 700; font-size: 12px; background: #0d1219; position: sticky; left: 0; padding: 6px 4px; }
+  table.rep td.name-cell .tag { display: block; margin-left: 0; margin-top: 2px; width: fit-content; }
+  table.rep td.bp-cell { color: #cbd3dd; font-size: 11px; }
+  .bp-cell .bp-bet { display: block; }
+  .bp-cell .bp-pay { display: block; font-size: 10px; color: #8b94a3; }
+  .card-tight { padding: 10px 8px; }
+  .week-btn { padding: 6px 10px !important; font-size: 13px; }
   .pos { color: #34d399; font-weight: 700; }
   .neg { color: #f87171; font-weight: 700; }
   .zero { color: #8b94a3; }
-
   .weeknav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .weeknav span { font-size: 13px; color: #cbd3dd; font-weight: 600; }
-
+  .grand-card { background: #161d29; border: 1px solid #2a3341; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .grand-card .g-row { display: flex; justify-content: space-between; font-size: 13px; padding: 2px 0; }
+  .grand-card .g-row b { font-size: 15px; }
   .empty-note { text-align: center; color: #5b6577; font-size: 13px; padding: 30px 10px; }
   .fab { position: fixed; right: 18px; bottom: 18px; width: 52px; height: 52px; border-radius: 50%; background: #f0b429; color: #10151f; border: none; font-size: 26px; box-shadow: 0 4px 14px rgba(0,0,0,0.4); z-index: 40; }
-
   .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100; align-items: flex-end; justify-content: center; }
   .modal-bg.show { display: flex; }
   .modal { background: #10151f; border-top: 1px solid #2a3341; border-radius: 14px 14px 0 0; padding: 18px; width: 100%; max-width: 480px; }
   .modal h2 { font-size: 15px; color: #f0b429; margin-bottom: 12px; }
   .modal .row { margin-top: 10px; }
   .modal .actions { display: flex; gap: 8px; margin-top: 16px; }
-
+  .reel-field { margin-top: 14px; }
+  .reel-field label { display: block; margin-bottom: 6px; font-size: 13px; color: #8b94a3; }
+  .reels { display: flex; gap: 2px; justify-content: center; align-items: flex-start; }
+  .amount-box { background: #0a0e14; border: 1px solid #2a3341; border-radius: 8px; padding: 4px 8px; }
+  .reel { position: relative; width: 30px; flex: none; }
+  .reel-strip { height: 40px; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; }
+  .reel-strip::-webkit-scrollbar { display: none; }
+  .reel-digit { height: 40px; line-height: 40px; text-align: center; font-size: 16px; font-weight: 700; color: #e8eaed; scroll-snap-align: start; border-left: 1px solid #1e2530; border-right: 1px solid #1e2530; }
+  .reel-digit.dim { color: #2a3341; }
+  .reel-comma { align-self: center; font-size: 17px; font-weight: 700; color: #f0b429; }
+  .reel-hint { margin-top: 8px; font-size: 12px; color: #8b94a3; text-align: center; }
+  .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 2px; border-bottom: 1px solid #1f2937; cursor: pointer; }
+  .detail-row .d-label { font-size: 13.5px; font-weight: 700; }
+  .detail-row .d-val { font-size: 13px; color: #cbd3dd; text-align: right; }
+  .detail-row .d-val b { color: #e8eaed; }
+  .detail-total { display: flex; justify-content: space-between; padding: 11px 2px; font-size: 13.5px; font-weight: 700; }
+  td.tap-cell { cursor: pointer; }
+  td.tap-cell:active { background: #1a2230; }
   #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #34d399; color: #06281c; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; z-index: 200; display: none; }
 </style>
 </head>
@@ -77,26 +107,60 @@
 
 <header>
   <h1>📒 စာရင်းချုပ် Ledger</h1>
-  <nav>
-    <button id="tabEntryBtn" class="active" onclick="switchTab('entry')">2D ရိုက်ရန်</button>
-    <button id="tabReportBtn" onclick="switchTab('report')">2D ချုပ်</button>
-    <button id="tab3dBtn" onclick="switchTab('td3')">3D</button>
-    <button id="tabAgentBtn" onclick="switchTab('agents')">အကောင့်များ</button>
-  </nav>
+  <div class="sub">2D / 3D စာရင်းကိုင်</div>
 </header>
 
 <main>
 
-  <!-- ENTRY TAB -->
-  <div id="page-entry">
+  <!-- HOME -->
+  <div id="screen-home" class="screen active">
+    <div class="home-grid">
+      <div class="home-btn" onclick="showScreen('entry')">
+        <span class="hb-icon">✏️</span>
+        <div class="hb-title">စာရင်းသွင်း</div>
+        <div class="hb-sub">ထိုးငွေ · ပေါက်ငွေ ရိုက်ရန်</div>
+      </div>
+      <div class="home-btn" onclick="showScreen('2dtotal')">
+        <span class="hb-icon">📊</span>
+        <div class="hb-title">2D ချုပ်</div>
+        <div class="hb-sub">2D Total · အပတ်ချုပ်</div>
+      </div>
+      <div class="home-btn" onclick="showScreen('3dtotal')">
+        <span class="hb-icon">📈</span>
+        <div class="hb-title">3D ချုပ်</div>
+        <div class="hb-sub">3D Total · 1 ရက် / 16 ရက်</div>
+      </div>
+      <div class="home-btn" onclick="showScreen('agents')">
+        <span class="hb-icon">👥</span>
+        <div class="hb-title">အကောင့်များ</div>
+        <div class="hb-sub">Accounts · ထိုးသား / အကန့်</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENTRY LIST -->
+  <div id="screen-entry" class="screen">
+    <div class="screen-head">
+      <button class="back-btn" onclick="goBack()">‹ ပင်မ</button>
+      <h2>စာရင်းသွင်း</h2>
+    </div>
     <div class="card">
+      <div class="row">
+        <div style="flex:1;">
+          <label>အမျိုးအစား</label>
+          <div class="shift-toggle">
+            <button id="mode2dBtn" class="active" onclick="setEntryMode('2d')">2D</button>
+            <button id="mode3dBtn" onclick="setEntryMode('3d')">3D</button>
+          </div>
+        </div>
+      </div>
       <div class="row">
         <div style="flex:1;">
           <label>ရက်စွဲ</label>
           <input type="date" id="entryDate">
         </div>
       </div>
-      <div class="row">
+      <div class="row" id="entryShiftRow">
         <div style="flex:1;">
           <label>ပွဲစဉ်</label>
           <div class="shift-toggle">
@@ -106,64 +170,96 @@
         </div>
       </div>
     </div>
-
-    <div class="card" id="entryListCard">
-      <!-- filled by JS -->
-    </div>
-
-    <button class="btn btn-gold btn-block" onclick="saveEntries()">💾 သိမ်းမည်</button>
+    <div class="card" id="entryAgentListCard"><!-- filled by JS --></div>
+    <div style="text-align:center; font-size:11.5px; color:#5b6577;">အကောင့်ကို နှိပ်ပြီး သီးခြား ရိုက်ပါ</div>
   </div>
 
-  <!-- REPORT TAB -->
-  <div id="page-report" style="display:none;">
+  <!-- PER-AGENT ENTRY -->
+  <div id="screen-agent-entry" class="screen">
+    <div class="screen-head">
+      <button class="back-btn" onclick="goBack()">‹ စာရင်း</button>
+      <h2 id="agentEntryTitle">အကောင့်</h2>
+    </div>
     <div class="card">
-      <div class="weeknav">
-        <button class="btn btn-outline" onclick="changeWeek(-1)">◀ အရင်ပတ်</button>
-        <span id="weekLabel"></span>
-        <button class="btn btn-outline" onclick="changeWeek(1)">နောက်ပတ် ▶</button>
+      <div class="agent-name" id="agentEntryName"></div>
+      <div class="agent-meta" id="agentEntryMeta"></div>
+      <div style="display:none;">
+        <input type="number" id="aeBet">
+        <input type="number" id="aePayout">
+        <input type="number" id="aeBet3d">
+        <input type="number" id="aePayout3d">
+        <input type="number" id="aeTote3d">
       </div>
+      <div class="reel-field" id="reelFieldBet">
+        <label>ထိုးငွေ (Bet)</label>
+        <div class="reels amount-box" id="reels-bet"></div>
+      </div>
+      <div class="reel-field" id="reelFieldPayout">
+        <label>ပေါက်ငွေ (Hit Amt)</label>
+        <div class="reels amount-box" id="reels-payout"></div>
+      </div>
+      <div class="reel-field" id="reelFieldTote" style="display:none;">
+        <label>တွဒ်</label>
+        <div class="reels amount-box" id="reels-tote"></div>
+      </div>
+      <div class="reel-hint">ဂဏန်းကို အပေါ်/အောက် ပွတ်ဆွဲပါ · အပေါ်နှိပ်ရင် +1 · အောက်နှိပ်ရင် −1</div>
+      <div class="echo" id="aeEcho"></div>
+      <div class="net-preview">
+        <span>အချုပ် (Net)</span>
+        <b id="aeNetPreview" class="zero">0</b>
+      </div>
+    </div>
+    <button class="btn btn-gold btn-block" onclick="saveAgentEntry()">💾 သိမ်းမည်</button>
+  </div>
+
+  <!-- 2D TOTAL -->
+  <div id="screen-2dtotal" class="screen">
+    <div class="screen-head">
+      <button class="back-btn" onclick="goBack()">‹ ပင်မ</button>
+      <h2>2D ချုပ် — အပတ်ချုပ်</h2>
+    </div>
+    <div class="card card-tight">
+      <div class="weeknav">
+        <button class="btn btn-outline week-btn" onclick="changeWeek(-1)">◀</button>
+        <span id="weekLabel"></span>
+        <button class="btn btn-outline week-btn" onclick="changeWeek(1)">▶</button>
+      </div>
+      <div id="repEmpty" class="empty-note" style="display:none;">အကောင့်များ မရှိသေးပါ။<br>အကောင့်များ စာမျက်နှာကနေ အရင်ထည့်ပါ။</div>
       <div class="rep-scroll">
         <table class="rep" id="repTable"></table>
       </div>
     </div>
   </div>
 
-  <!-- 3D TAB -->
-  <div id="page-td3" style="display:none;">
+  <!-- 3D TOTAL -->
+  <div id="screen-3dtotal" class="screen">
+    <div class="screen-head">
+      <button class="back-btn" onclick="goBack()">‹ ပင်မ</button>
+      <h2>3D ချုပ်</h2>
+    </div>
     <div class="card">
-      <div class="shift-toggle">
-        <button id="td3EntryBtn" class="active" onclick="setTd3Sub('entry')">ရိုက်ရန်</button>
-        <button id="td3ReportBtn" onclick="setTd3Sub('report')">လစဉ်ချုပ်</button>
+      <label>ထွက်တဲ့ ရက် ရွေးပါ (၁ လမှာ ၁ ရက် နဲ့ ၁၆ ရက် ၂ ခါပဲ)</label>
+      <input type="date" id="td3Date">
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-outline btn-block" onclick="setTd3DrawDay(1)">1 ရက်</button>
+        <button class="btn btn-outline btn-block" onclick="setTd3DrawDay(16)">16 ရက်</button>
       </div>
     </div>
-
-    <div id="td3-entry-section">
-      <div class="card">
-        <label>ရက်စွဲ</label>
-        <input type="date" id="td3Date">
-      </div>
-      <div class="card" id="td3EntryListCard"><!-- filled by JS --></div>
-      <button class="btn btn-gold btn-block" onclick="saveTd3Entries()">💾 သိမ်းမည်</button>
-    </div>
-
-    <div id="td3-report-section" style="display:none;">
-      <div class="card">
-        <label>ရက်စွဲ</label>
-        <input type="date" id="td3ReportDate" onchange="renderTd3Report()">
-      </div>
-      <div class="card">
-        <div class="rep-scroll">
-          <table class="rep" id="td3RepTable"></table>
-        </div>
+    <div class="card card-tight">
+      <div id="td3DayEmpty" class="empty-note" style="display:none;">ဒီရက်မှာ စာရင်း မရှိသေးပါ။</div>
+      <div class="rep-scroll">
+        <table class="rep" id="td3DayTable"></table>
       </div>
     </div>
   </div>
 
-  <!-- AGENTS TAB -->
-  <div id="page-agents" style="display:none;">
-    <div class="card" id="agentListCard">
-      <!-- filled by JS -->
+  <!-- AGENTS -->
+  <div id="screen-agents" class="screen">
+    <div class="screen-head">
+      <button class="back-btn" onclick="goBack()">‹ ပင်မ</button>
+      <h2>အကောင့်များ</h2>
     </div>
+    <div class="card" id="agentListCard"><!-- filled by JS --></div>
   </div>
 
 </main>
@@ -184,11 +280,11 @@
     <div class="row">
       <div style="flex:1;">
         <label>ကော်မရှင် %</label>
-        <input type="number" id="agentComm" placeholder="15">
+        <select id="agentComm"></select>
       </div>
       <div style="flex:1;">
         <label>အဆ (ပေါက်ဆ)</label>
-        <input type="number" id="agentPayoutRate" placeholder="80">
+        <select id="agentPayoutRate"></select>
       </div>
     </div>
     <div class="row">
@@ -205,11 +301,11 @@
       <div class="row">
         <div style="flex:1;">
           <label>ကော်% (3D)</label>
-          <input type="number" id="agentComm3d" placeholder="15">
+          <select id="agentComm3d"></select>
         </div>
         <div style="flex:1;">
           <label>အဆ (ပေါက်ချေး)</label>
-          <input type="number" id="agentRate3d" placeholder="500">
+          <select id="agentRate3d"></select>
         </div>
       </div>
       <div class="agent-meta" style="margin-top:4px;">တွဒ်ဆ (Tote) — 10 ဆ ပုံသေ</div>
@@ -221,20 +317,66 @@
   </div>
 </div>
 
+<!-- Day detail modal -->
+<div class="modal-bg" id="detailModalBg">
+  <div class="modal">
+    <h2 id="detailTitle">အသေးစိတ်</h2>
+    <div id="detailBody"></div>
+    <div class="actions">
+      <button class="btn btn-gold btn-block" onclick="closeDetailModal()">ပိတ်မည်</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
-// ---------- storage helpers ----------
-function loadAgents() { try { return JSON.parse(localStorage.getItem('ledger_agents')) || []; } catch(e){ return []; } }
-function saveAgentsList(list) { localStorage.setItem('ledger_agents', JSON.stringify(list)); }
-function loadEntries() { try { return JSON.parse(localStorage.getItem('ledger_entries')) || []; } catch(e){ return []; } }
-function saveEntriesList(list) { localStorage.setItem('ledger_entries', JSON.stringify(list)); }
-function loadTd3Entries() { try { return JSON.parse(localStorage.getItem('ledger_td3_entries')) || []; } catch(e){ return []; } }
-function saveTd3EntriesList(list) { localStorage.setItem('ledger_td3_entries', JSON.stringify(list)); }
-
-let agents = loadAgents();
-let entries = loadEntries();
-let td3Entries = loadTd3Entries();
+// ---------- storage (widget bridge — the only durable state here) ----------
+// ---------- storage (localStorage on the phone — same keys as the original app) ----------
+const LS_KEYS = { agents: 'ledger_agents', entries: 'ledger_entries', td3Entries: 'ledger_td3_entries' };
+function lsLoad(key) {
+  try { let v = localStorage.getItem(key); return v ? JSON.parse(v) : []; } catch (e) { return []; }
+}
+function lsSave(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+let agents = [];
+let entries = [];
+let td3Entries = [];
+// အကန် (dealer) is ALWAYS listed below every ထိုးသား (player) —
+// when a new ထိုးသား is added, အကန် is pushed down below them.
+function sortedAgents() {
+  return agents.slice().sort((a, b) => {
+    let ak = a.type === 'akan' ? 1 : 0;
+    let bk = b.type === 'akan' ? 1 : 0;
+    return ak - bk;
+  });
+}
+function applyState(s) {
+  s = s || {};
+  agents = Array.isArray(s.agents) ? s.agents : [];
+  entries = Array.isArray(s.entries) ? s.entries : [];
+  td3Entries = Array.isArray(s.td3Entries) ? s.td3Entries : [];
+}
+function renderCurrent() {
+  if (currentScreen === 'entry') renderEntryList();
+  else if (currentScreen === '2dtotal') renderReport();
+  else if (currentScreen === '3dtotal') renderTd3Day();
+  else if (currentScreen === 'agents') renderAgentList();
+}
+applyState({
+  agents: lsLoad(LS_KEYS.agents),
+  entries: lsLoad(LS_KEYS.entries),
+  td3Entries: lsLoad(LS_KEYS.td3Entries)
+});
+function persist() {
+  lsSave(LS_KEYS.agents, agents);
+  lsSave(LS_KEYS.entries, entries);
+  lsSave(LS_KEYS.td3Entries, td3Entries);
+}
+function saveAgentsList() { persist(); }
+function saveEntriesList() { persist(); }
+function saveTd3EntriesList() { persist(); }
 
 function toast(msg) {
   let t = document.getElementById('toast');
@@ -243,328 +385,56 @@ function toast(msg) {
   setTimeout(() => t.style.display = 'none', 1600);
 }
 
-// ---------- tabs ----------
-function switchTab(tab) {
-  document.getElementById('page-entry').style.display = tab === 'entry' ? 'block' : 'none';
-  document.getElementById('page-report').style.display = tab === 'report' ? 'block' : 'none';
-  document.getElementById('page-td3').style.display = tab === 'td3' ? 'block' : 'none';
-  document.getElementById('page-agents').style.display = tab === 'agents' ? 'block' : 'none';
-  document.getElementById('tabEntryBtn').classList.toggle('active', tab === 'entry');
-  document.getElementById('tabReportBtn').classList.toggle('active', tab === 'report');
-  document.getElementById('tab3dBtn').classList.toggle('active', tab === 'td3');
-  document.getElementById('tabAgentBtn').classList.toggle('active', tab === 'agents');
-  document.getElementById('addAgentFab').style.display = tab === 'agents' ? 'block' : 'none';
-  if(tab === 'entry') renderEntryList();
-  if(tab === 'report') renderReport();
-  if(tab === 'td3') setTd3Sub(td3SubMode);
-  if(tab === 'agents') renderAgentList();
+// ---------- navigation ----------
+let navStack = [];
+let currentScreen = 'home';
+function showScreen(id) {
+  if (id !== currentScreen) navStack.push(currentScreen);
+  currentScreen = id;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.getElementById('addAgentFab').style.display = id === 'agents' ? 'block' : 'none';
+  if (id === 'entry') renderEntryList();
+  if (id === '2dtotal') renderReport();
+  if (id === '3dtotal') renderTd3Day();
+  if (id === 'agents') renderAgentList();
+  window.scrollTo(0, 0);
+}
+function goBack() {
+  let prev = navStack.pop() || 'home';
+  currentScreen = prev;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + prev).classList.add('active');
+  document.getElementById('addAgentFab').style.display = prev === 'agents' ? 'block' : 'none';
+  if (prev === 'entry') renderEntryList();
+  if (prev === '2dtotal') renderReport();
+  if (prev === '3dtotal') renderTd3Day();
+  if (prev === 'agents') renderAgentList();
+  window.scrollTo(0, 0);
 }
 
-// ---------- date / shift helpers ----------
+// ---------- date helpers ----------
 function todayStr() {
   let d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
-let currentShift = new Date().getHours() < 12 ? 'morning' : 'evening';
-
-function setShift(s) {
-  currentShift = s;
-  document.getElementById('shiftMorningBtn').classList.toggle('active', s === 'morning');
-  document.getElementById('shiftEveningBtn').classList.toggle('active', s === 'evening');
-  renderEntryFields();
-}
-
-// ---------- ENTRY TAB ----------
-function renderEntryList() {
-  document.getElementById('shiftMorningBtn').classList.toggle('active', currentShift === 'morning');
-  document.getElementById('shiftEveningBtn').classList.toggle('active', currentShift === 'evening');
-  renderEntryFields();
-}
-
-function renderEntryFields() {
-  let date = document.getElementById('entryDate').value || todayStr();
-  document.getElementById('entryDate').value = date;
-
-  let card = document.getElementById('entryListCard');
-  if(agents.length === 0) {
-    card.innerHTML = `<div class="empty-note">အကောင့်များ မထည့်ရသေးပါ။<br>"အကောင့်များ" tab ကနေ အရင်ထည့်ပါ။</div>`;
-    return;
-  }
-
-  card.innerHTML = agents.map(a => {
-    let existing = entries.find(e => e.date === date && e.shift === currentShift && e.agentId === a.id);
-    let betVal = existing ? existing.bet : '';
-    let payoutVal = existing ? existing.payout : '';
-    let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
-    let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
-    return `<div class="entry-block">
-      <div class="agent-name">${a.name} <span class="tag ${tagClass}">${typeLabel}</span></div>
-      <div class="entry-grid">
-        <div>
-          <label>ထိုးငွေ (Bet)</label>
-          <input type="number" inputmode="numeric" id="bet_${a.id}" value="${betVal}" placeholder="0">
-        </div>
-        <div>
-          <label>ပေါက်ငွေ (Hit Amt)</label>
-          <input type="number" inputmode="numeric" id="payout_${a.id}" value="${payoutVal}" placeholder="0">
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function saveEntries() {
-  let date = document.getElementById('entryDate').value || todayStr();
-  agents.forEach(a => {
-    let betInput = document.getElementById('bet_' + a.id);
-    let payoutInput = document.getElementById('payout_' + a.id);
-    if(!betInput) return;
-    let bet = Number(betInput.value) || 0;
-    let payout = Number(payoutInput.value) || 0;
-
-    let idx = entries.findIndex(e => e.date === date && e.shift === currentShift && e.agentId === a.id);
-    if(bet === 0 && payout === 0) {
-      if(idx >= 0) entries.splice(idx, 1);
-      return;
-    }
-    let record = { date, shift: currentShift, agentId: a.id, bet, payout };
-    if(idx >= 0) entries[idx] = record;
-    else entries.push(record);
-  });
-  saveEntriesList(entries);
-  toast('✅ သိမ်းပြီးပါပြီ');
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('entryDate').value = todayStr();
-  document.getElementById('entryDate').addEventListener('change', renderEntryList);
-});
-
-// ---------- AGENTS TAB ----------
-function renderAgentList() {
-  let card = document.getElementById('agentListCard');
-  if(agents.length === 0) {
-    card.innerHTML = `<div class="empty-note">အကောင့်များ မရှိသေးပါ။<br>ညာဘက်အောက်က ➕ ကိုနှိပ်ပြီး ထည့်ပါ။</div>`;
-    return;
-  }
-  card.innerHTML = agents.map(a => {
-    let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
-    let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
-    return `<div class="agent-item">
-      <div>
-        <div class="agent-name">${a.name}<span class="tag ${tagClass}">${typeLabel}</span></div>
-        <div class="agent-meta">ကော်: ${a.comm}%  ·  အဆ: ${a.payoutRate}</div>
-      </div>
-      <div>
-        <button class="icon-btn" onclick="openAgentModal('${a.id}')">✏️</button>
-        <button class="icon-btn" onclick="deleteAgent('${a.id}')">🗑️</button>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function openAgentModal(id) {
-  document.getElementById('agentModalBg').classList.add('show');
-  if(id) {
-    let a = agents.find(x => x.id === id);
-    document.getElementById('agentModalTitle').textContent = 'အကောင့် ပြင်ရန်';
-    document.getElementById('agentEditId').value = id;
-    document.getElementById('agentName').value = a.name;
-    document.getElementById('agentComm').value = a.comm;
-    document.getElementById('agentPayoutRate').value = a.payoutRate;
-    document.getElementById('agentType').value = a.type;
-    document.getElementById('agentComm3d').value = a.comm3d || '';
-    document.getElementById('agentRate3d').value = a.rate3d || '';
-  } else {
-    document.getElementById('agentModalTitle').textContent = 'အကောင့်အသစ်ထည့်ရန်';
-    document.getElementById('agentEditId').value = '';
-    document.getElementById('agentName').value = '';
-    document.getElementById('agentComm').value = '';
-    document.getElementById('agentPayoutRate').value = '';
-    document.getElementById('agentType').value = 'user';
-    document.getElementById('agentComm3d').value = '';
-    document.getElementById('agentRate3d').value = '';
-  }
-}
-function closeAgentModal() {
-  document.getElementById('agentModalBg').classList.remove('show');
-}
-function saveAgent() {
-  let name = document.getElementById('agentName').value.trim();
-  if(!name) { toast('❌ အမည် ထည့်ပါ'); return; }
-  let comm = Number(document.getElementById('agentComm').value) || 0;
-  let payoutRate = Number(document.getElementById('agentPayoutRate').value) || 0;
-  let type = document.getElementById('agentType').value;
-  let comm3d = Number(document.getElementById('agentComm3d').value) || 0;
-  let rate3d = Number(document.getElementById('agentRate3d').value) || 0;
-  let editId = document.getElementById('agentEditId').value;
-
-  if(editId) {
-    let a = agents.find(x => x.id === editId);
-    a.name = name; a.comm = comm; a.payoutRate = payoutRate; a.type = type;
-    a.comm3d = comm3d; a.rate3d = rate3d;
-  } else {
-    agents.push({ id: 'ag_' + Date.now(), name, comm, payoutRate, type, comm3d, rate3d });
-  }
-  saveAgentsList(agents);
-  closeAgentModal();
-  renderAgentList();
-  toast('✅ သိမ်းပြီးပါပြီ');
-}
-function deleteAgent(id) {
-  if(!confirm('ဒီအကောင့်ကို ဖျက်မှာ သေချာပါသလား?')) return;
-  agents = agents.filter(a => a.id !== id);
-  saveAgentsList(agents);
-  renderAgentList();
-}
-
-// ---------- REPORT TAB ----------
-let weekOffset = 0;
-function getMondayOfWeek(offsetWeeks) {
+function monthStr() {
   let d = new Date();
-  let day = d.getDay(); // 0=Sun..6=Sat
-  let diffToMonday = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diffToMonday + (offsetWeeks * 7));
-  d.setHours(0,0,0,0);
-  return d;
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
 }
 function fmtDate(d) {
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
-function changeWeek(delta) {
-  weekOffset += delta;
-  renderReport();
-}
+function cls(v) { return v > 0 ? 'pos' : (v < 0 ? 'neg' : 'zero'); }
+function sign(v) { return v > 0 ? '+' : ''; }
 
+// ---------- formulas (unchanged from the original app) ----------
 function netFor(agent, bet, payoutHit) {
   let commAmt = bet * ((agent.comm || 0) / 100);
   let payoutMoney = payoutHit * (agent.payoutRate || 0);
-  if(agent.type === 'akan') return payoutMoney - (bet - commAmt);
+  if (agent.type === 'akan') return payoutMoney - (bet - commAmt);
   return (bet - commAmt) - payoutMoney;
 }
-
-function renderReport() {
-  let monday = getMondayOfWeek(weekOffset);
-  let dayNames = ['Mon','Tue','Wed','Thu','Fri'];
-  let dayDates = dayNames.map((_, i) => {
-    let d = new Date(monday);
-    d.setDate(d.getDate() + i);
-    return fmtDate(d);
-  });
-
-  document.getElementById('weekLabel').textContent = dayDates[0] + '  ~  ' + dayDates[4];
-
-  if(agents.length === 0) {
-    document.getElementById('repTable').innerHTML = '';
-    document.querySelector('.rep-scroll').innerHTML = '<div class="empty-note">အကောင့်များ မရှိသေးပါ။</div>';
-    return;
-  }
-
-  // daily totals across all agents
-  let dailyTotals = dayDates.map(date => {
-    let sum = 0;
-    agents.forEach(a => {
-      let dayEntries = entries.filter(e => e.date === date && e.agentId === a.id);
-      let bet = dayEntries.reduce((s,e) => s + e.bet, 0);
-      let payout = dayEntries.reduce((s,e) => s + e.payout, 0);
-      sum += netFor(a, bet, payout);
-    });
-    return sum;
-  });
-  let weekGrandTotal = dailyTotals.reduce((s,v) => s+v, 0);
-
-  let html = '<thead><tr><th>အမည်</th>';
-  dayNames.forEach((day, i) => {
-    let v = dailyTotals[i];
-    let cls = v > 0 ? 'pos' : (v < 0 ? 'neg' : 'zero');
-    let sign = v > 0 ? '+' : '';
-    html += `<th>${day}<br><span class="${cls}" style="font-size:10.5px;">${sign}${v.toLocaleString()}</span></th>`;
-  });
-  let gcls = weekGrandTotal > 0 ? 'pos' : (weekGrandTotal < 0 ? 'neg' : 'zero');
-  let gsign = weekGrandTotal > 0 ? '+' : '';
-  html += `<th>Total<br><span class="${gcls}" style="font-size:10.5px;">${gsign}${weekGrandTotal.toLocaleString()}</span></th></tr></thead><tbody>`;
-
-  agents.forEach(a => {
-    let rowNet = 0;
-    let cells = dayDates.map(date => {
-      let dayEntries = entries.filter(e => e.date === date && e.agentId === a.id);
-      let bet = dayEntries.reduce((s,e) => s + e.bet, 0);
-      let payout = dayEntries.reduce((s,e) => s + e.payout, 0);
-      rowNet += netFor(a, bet, payout);
-      if(bet === 0 && payout === 0) return `<td class="bp-cell">-</td>`;
-      return `<td class="bp-cell">${bet.toLocaleString()} / ${payout.toLocaleString()}</td>`;
-    }).join('');
-    let rcls = rowNet > 0 ? 'pos' : (rowNet < 0 ? 'neg' : 'zero');
-    let rsign = rowNet > 0 ? '+' : '';
-    let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
-    let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
-    html += `<tr><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td>${cells}<td class="${rcls}">${rsign}${rowNet.toLocaleString()}</td></tr>`;
-  });
-  html += '</tbody>';
-  document.getElementById('repTable').innerHTML = html;
-}
-
-// ---------- 3D TAB ----------
-let td3SubMode = 'entry';
-function setTd3Sub(mode) {
-  td3SubMode = mode;
-  document.getElementById('td3EntryBtn').classList.toggle('active', mode === 'entry');
-  document.getElementById('td3ReportBtn').classList.toggle('active', mode === 'report');
-  document.getElementById('td3-entry-section').style.display = mode === 'entry' ? 'block' : 'none';
-  document.getElementById('td3-report-section').style.display = mode === 'report' ? 'block' : 'none';
-  if(mode === 'entry') renderTd3EntryFields();
-  if(mode === 'report') renderTd3Report();
-}
-
-function renderTd3EntryFields() {
-  let date = document.getElementById('td3Date').value || todayStr();
-  document.getElementById('td3Date').value = date;
-
-  let card = document.getElementById('td3EntryListCard');
-  if(agents.length === 0) {
-    card.innerHTML = `<div class="empty-note">အကောင့်များ မထည့်ရသေးပါ။<br>"အကောင့်များ" tab ကနေ အရင်ထည့်ပါ။</div>`;
-    return;
-  }
-  card.innerHTML = agents.map(a => {
-    let ex = td3Entries.find(e => e.date === date && e.agentId === a.id);
-    let bet = ex ? ex.bet : '';
-    let payout = ex ? ex.payout : '';
-    let tote = ex ? ex.tote : '';
-    let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
-    let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
-    return `<div class="entry-block">
-      <div class="agent-name">${a.name} <span class="tag ${tagClass}">${typeLabel}</span></div>
-      <div class="entry-grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:8px;">
-        <div><label>ထိုးငွေ</label><input type="number" inputmode="numeric" id="td3_bet_${a.id}" value="${bet}" placeholder="0"></div>
-        <div><label>ပေါက်ငွေ</label><input type="number" inputmode="numeric" id="td3_pay_${a.id}" value="${payout}" placeholder="0"></div>
-        <div><label>တွဒ်</label><input type="number" inputmode="numeric" id="td3_tote_${a.id}" value="${tote}" placeholder="0"></div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function saveTd3Entries() {
-  let date = document.getElementById('td3Date').value || todayStr();
-  agents.forEach(a => {
-    let betEl = document.getElementById('td3_bet_' + a.id);
-    if(!betEl) return;
-    let bet = Number(betEl.value) || 0;
-    let payout = Number(document.getElementById('td3_pay_' + a.id).value) || 0;
-    let tote = Number(document.getElementById('td3_tote_' + a.id).value) || 0;
-
-    let idx = td3Entries.findIndex(e => e.date === date && e.agentId === a.id);
-    if(bet === 0 && payout === 0 && tote === 0) {
-      if(idx >= 0) td3Entries.splice(idx, 1);
-      return;
-    }
-    let record = { date, agentId: a.id, bet, payout, tote };
-    if(idx >= 0) td3Entries[idx] = record;
-    else td3Entries.push(record);
-  });
-  saveTd3EntriesList(td3Entries);
-  toast('✅ သိမ်းပြီးပါပြီ');
-}
-
 const TOTE_RATE = 10;
 function netFor3d(agent, bet, payout, tote) {
   let commAmt = bet * ((agent.comm3d || 0) / 100);
@@ -574,45 +444,504 @@ function netFor3d(agent, bet, payout, tote) {
   return agent.type === 'akan' ? -total : total;
 }
 
-function renderTd3Report() {
-  let date = document.getElementById('td3ReportDate').value || todayStr();
-  document.getElementById('td3ReportDate').value = date;
+// ---------- ENTRY ----------
+let entryMode = '2d';
+let currentShift = new Date().getHours() < 12 ? 'morning' : 'evening';
+let selectedAgentId = null;
 
-  if(agents.length === 0) {
-    document.getElementById('td3RepTable').innerHTML = '';
-    document.querySelector('#td3-report-section .rep-scroll').innerHTML = '<div class="empty-note">အကောင့်များ မရှိသေးပါ။</div>';
-    return;
-  }
-
-  function cls(v) { return v > 0 ? 'pos' : (v < 0 ? 'neg' : 'zero'); }
-  function sign(v) { return v > 0 ? '+' : ''; }
-
-  let grand = 0;
-  let rows = agents.map(a => {
-    let e = td3Entries.find(x => x.date === date && x.agentId === a.id);
-    let bet = e ? e.bet : 0, payout = e ? e.payout : 0, tote = e ? e.tote : 0;
-    let net = e ? netFor3d(a, bet, payout, tote) : 0;
-    grand += net;
-    let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
-    let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
-    return `<tr>
-      <td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td>
-      <td class="bp-cell">${bet.toLocaleString()}</td>
-      <td class="bp-cell">${payout.toLocaleString()}</td>
-      <td class="bp-cell">${tote.toLocaleString()}</td>
-      <td class="${cls(net)}">${sign(net)}${net.toLocaleString()}</td>
-    </tr>`;
-  }).join('');
-
-  let html = `<thead><tr>
-    <th>အမည်</th><th>တက်ငွေ</th><th>ပေါက်</th><th>တွဒ်</th>
-    <th>အချုပ်<br><span class="${cls(grand)}" style="font-size:10.5px;">${sign(grand)}${grand.toLocaleString()}</span></th>
-  </tr></thead><tbody>${rows}</tbody>`;
-  document.getElementById('td3RepTable').innerHTML = html;
+function setEntryMode(m) {
+  entryMode = m;
+  document.getElementById('mode2dBtn').classList.toggle('active', m === '2d');
+  document.getElementById('mode3dBtn').classList.toggle('active', m === '3d');
+  document.getElementById('entryShiftRow').style.display = m === '2d' ? 'flex' : 'none';
+  renderEntryList();
+}
+function setShift(s) {
+  currentShift = s;
+  document.getElementById('shiftMorningBtn').classList.toggle('active', s === 'morning');
+  document.getElementById('shiftEveningBtn').classList.toggle('active', s === 'evening');
+  renderEntryList();
+}
+function entryDateVal() {
+  return document.getElementById('entryDate').value || todayStr();
 }
 
-// ---------- init ----------
-renderEntryList();
+function renderEntryList() {
+  let date = entryDateVal();
+  document.getElementById('entryDate').value = date;
+  document.getElementById('shiftMorningBtn').classList.toggle('active', currentShift === 'morning');
+  document.getElementById('shiftEveningBtn').classList.toggle('active', currentShift === 'evening');
+  let card = document.getElementById('entryAgentListCard');
+  if (agents.length === 0) {
+    card.innerHTML = `<div class="empty-note">အကောင့်များ မထည့်ရသေးပါ။<br>"အကောင့်များ" စာမျက်နှာကနေ အရင်ထည့်ပါ။</div>`;
+    return;
+  }
+  card.innerHTML = sortedAgents().map(a => {
+    let saved = '';
+    if (entryMode === '2d') {
+      let ex = entries.find(e => e.date === date && e.shift === currentShift && e.agentId === a.id);
+      if (ex) saved = `ထိုးငွေ ${ex.bet.toLocaleString()} · ပေါက် ${ex.payout.toLocaleString()}`;
+    } else {
+      let ex = td3Entries.find(e => e.date === date && e.agentId === a.id);
+      if (ex) saved = `ထိုးငွေ ${ex.bet.toLocaleString()} · ပေါက် ${ex.payout.toLocaleString()} · တွဒ် ${ex.tote.toLocaleString()}`;
+    }
+    let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
+    let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
+    return `<div class="agent-row" onclick="openAgentEntry('${a.id}')">
+      <div>
+        <div class="agent-name">${a.name} <span class="tag ${tagClass}">${typeLabel}</span></div>
+        <div class="saved">${saved || 'မရိုက်ရသေးပါ'}</div>
+      </div>
+      <div class="chev">›</div>
+    </div>`;
+  }).join('');
+}
+
+// ---------- PER-AGENT ENTRY ----------
+function openAgentEntry(id) {
+  selectedAgentId = id;
+  let a = agents.find(x => x.id === id);
+  if (!a) return;
+  let date = entryDateVal();
+  let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
+  document.getElementById('agentEntryTitle').textContent = (entryMode === '2d' ? '2D ရိုက်ရန်' : '3D ရိုက်ရန်') + ' · ' + date;
+  document.getElementById('agentEntryName').textContent = a.name;
+  document.getElementById('agentEntryMeta').textContent = typeLabel;
+  let is2d = entryMode === '2d';
+  document.getElementById('reelFieldTote').style.display = is2d ? 'none' : 'block';
+  if (is2d) {
+    let ex = entries.find(e => e.date === date && e.shift === currentShift && e.agentId === id);
+    document.getElementById('aeBet').value = ex ? ex.bet : '';
+    document.getElementById('aePayout').value = ex ? ex.payout : '';
+  } else {
+    let ex = td3Entries.find(e => e.date === date && e.agentId === id);
+    document.getElementById('aeBet3d').value = ex ? ex.bet : '';
+    document.getElementById('aePayout3d').value = ex ? ex.payout : '';
+    document.getElementById('aeTote3d').value = ex ? ex.tote : '';
+  }
+  updateAeNet();
+  showScreen('agent-entry');
+  syncReelsFromInputs();
+}
+function updateAeNet() {
+  let a = agents.find(x => x.id === selectedAgentId);
+  if (!a) return;
+  let el = document.getElementById('aeNetPreview');
+  let net = 0;
+  let echo = '';
+  if (entryMode === '2d') {
+    let bet = Number(document.getElementById('aeBet').value) || 0;
+    let payout = Number(document.getElementById('aePayout').value) || 0;
+    net = netFor(a, bet, payout);
+    echo = 'ထိုးငွေ ' + bet.toLocaleString() + ' · ပေါက် ' + payout.toLocaleString();
+  } else {
+    let bet = Number(document.getElementById('aeBet3d').value) || 0;
+    let payout = Number(document.getElementById('aePayout3d').value) || 0;
+    let tote = Number(document.getElementById('aeTote3d').value) || 0;
+    net = netFor3d(a, bet, payout, tote);
+    echo = 'ထိုးငွေ ' + bet.toLocaleString() + ' · ပေါက် ' + payout.toLocaleString() + ' · တွဒ် ' + tote.toLocaleString();
+  }
+  document.getElementById('aeEcho').textContent = echo;
+  el.textContent = (net > 0 ? '+' : '') + net.toLocaleString();
+  el.className = cls(net);
+}
+function saveAgentEntry() {
+  let a = agents.find(x => x.id === selectedAgentId);
+  if (!a) return;
+  let date = entryDateVal();
+  if (entryMode === '2d') {
+    let bet = Number(document.getElementById('aeBet').value) || 0;
+    let payout = Number(document.getElementById('aePayout').value) || 0;
+    let idx = entries.findIndex(e => e.date === date && e.shift === currentShift && e.agentId === a.id);
+    if (bet === 0 && payout === 0) { if (idx >= 0) entries.splice(idx, 1); }
+    else {
+      let record = { date, shift: currentShift, agentId: a.id, bet, payout };
+      if (idx >= 0) entries[idx] = record; else entries.push(record);
+    }
+    saveEntriesList(entries);
+  } else {
+    let bet = Number(document.getElementById('aeBet3d').value) || 0;
+    let payout = Number(document.getElementById('aePayout3d').value) || 0;
+    let tote = Number(document.getElementById('aeTote3d').value) || 0;
+    let idx = td3Entries.findIndex(e => e.date === date && e.agentId === a.id);
+    if (bet === 0 && payout === 0 && tote === 0) { if (idx >= 0) td3Entries.splice(idx, 1); }
+    else {
+      let record = { date, agentId: a.id, bet, payout, tote };
+      if (idx >= 0) td3Entries[idx] = record; else td3Entries.push(record);
+    }
+    saveTd3EntriesList(td3Entries);
+  }
+  toast('✅ သိမ်းပြီးပါပြီ');
+  goBack();
+}
+
+// ---------- 2D WEEKLY REPORT ----------
+let weekOffset = 0;
+function getMondayOfWeek(offsetWeeks) {
+  let d = new Date();
+  let day = d.getDay(); // 0=Sun..6=Sat
+  let diffToMonday = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + diffToMonday + (offsetWeeks * 7));
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+function changeWeek(delta) {
+  weekOffset += delta;
+  renderReport();
+}
+function renderReport() {
+  let monday = getMondayOfWeek(weekOffset);
+  let dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  let dayDates = dayNames.map((_, i) => {
+    let d = new Date(monday);
+    d.setDate(d.getDate() + i);
+    return fmtDate(d);
+  });
+  let shortD = d => { let p = d.split('-'); return Number(p[1]) + '/' + Number(p[2]); };
+  document.getElementById('weekLabel').textContent = shortD(dayDates[0]) + ' ~ ' + shortD(dayDates[4]);
+  // FIX: empty state uses its own div — never destroys #repTable (old bug)
+  let emptyEl = document.getElementById('repEmpty');
+  if (agents.length === 0) {
+    emptyEl.style.display = 'block';
+    document.getElementById('repTable').innerHTML = '';
+    return;
+  }
+  emptyEl.style.display = 'none';
+  let dailyTotals = dayDates.map(date => {
+    let sum = 0;
+    agents.forEach(a => {
+      let dayEntries = entries.filter(e => e.date === date && e.agentId === a.id);
+      let bet = dayEntries.reduce((s, e) => s + e.bet, 0);
+      let payout = dayEntries.reduce((s, e) => s + e.payout, 0);
+      sum += netFor(a, bet, payout);
+    });
+    return sum;
+  });
+  let weekGrandTotal = dailyTotals.reduce((s, v) => s + v, 0);
+  let html = '<thead><tr><th>အမည်</th>';
+  dayNames.forEach((day, i) => {
+    let v = dailyTotals[i];
+    html += `<th>${day}<br><span class="${cls(v)}" style="font-size:10.5px;">${sign(v)}${v.toLocaleString()}</span></th>`;
+  });
+  html += `<th>Total<br><span class="${cls(weekGrandTotal)}" style="font-size:10.5px;">${sign(weekGrandTotal)}${weekGrandTotal.toLocaleString()}</span></th></tr></thead><tbody>`;
+  sortedAgents().forEach(a => {
+    let rowNet = 0;
+    let cells = dayDates.map(date => {
+      let dayEntries = entries.filter(e => e.date === date && e.agentId === a.id);
+      let bet = dayEntries.reduce((s, e) => s + e.bet, 0);
+      let payout = dayEntries.reduce((s, e) => s + e.payout, 0);
+      rowNet += netFor(a, bet, payout);
+      if (bet === 0 && payout === 0) return `<td class="bp-cell tap-cell" onclick="showDayDetail('${a.id}', '${date}')">-</td>`;
+      return `<td class="bp-cell tap-cell" onclick="showDayDetail('${a.id}', '${date}')"><span class="bp-bet">${bet.toLocaleString()}</span><span class="bp-pay">${payout.toLocaleString()}</span></td>`;
+    }).join('');
+    let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
+    let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
+    html += `<tr><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td>${cells}<td class="${cls(rowNet)}">${sign(rowNet)}${rowNet.toLocaleString()}</td></tr>`;
+  });
+  html += '</tbody>';
+  document.getElementById('repTable').innerHTML = html;
+}
+
+// ---------- 3D DRAW-DAY REPORT (1st + 16th only, one day at a time) ----------
+function nextDrawDay() {
+  let d = new Date();
+  let y = d.getFullYear(), mo = d.getMonth(), day = d.getDate();
+  if (day <= 1) return fmtDate(new Date(y, mo, 1));
+  if (day <= 16) return fmtDate(new Date(y, mo, 16));
+  return fmtDate(new Date(y, mo + 1, 1));
+}
+function setTd3DrawDay(day) {
+  let cur = document.getElementById('td3Date').value || nextDrawDay();
+  let p = cur.split('-');
+  document.getElementById('td3Date').value = p[0] + '-' + p[1] + '-' + String(day).padStart(2, '0');
+  renderTd3Day();
+}
+function renderTd3Day() {
+  let date = document.getElementById('td3Date').value || nextDrawDay();
+  document.getElementById('td3Date').value = date;
+  let dayEntries = td3Entries.filter(e => e.date === date);
+  let hasAny = dayEntries.length > 0;
+  document.getElementById('td3DayEmpty').style.display = hasAny ? 'none' : 'block';
+  let rows = '';
+  let totBet = 0, totPay = 0, totTote = 0, totNet = 0;
+  sortedAgents().forEach(a => {
+    let ex = dayEntries.find(e => e.agentId === a.id);
+    if (!ex) return;
+    let n = netFor3d(a, ex.bet, ex.payout, ex.tote);
+    totBet += ex.bet; totPay += ex.payout; totTote += ex.tote; totNet += n;
+    let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
+    let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
+    rows += `<tr onclick="editTd3FromDetail('${a.id}', '${date}')" style="cursor:pointer;"><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td><td class="bp-cell">${ex.bet.toLocaleString()}</td><td class="bp-cell">${ex.payout.toLocaleString()}</td><td class="bp-cell">${ex.tote.toLocaleString()}</td><td class="${cls(n)}">${sign(n)}${n.toLocaleString()}</td></tr>`;
+  });
+  if (hasAny) {
+    rows += `<tr><td class="name-cell">စုစုပေါင်း</td><td class="bp-cell"><b>${totBet.toLocaleString()}</b></td><td class="bp-cell"><b>${totPay.toLocaleString()}</b></td><td class="bp-cell"><b>${totTote.toLocaleString()}</b></td><td class="${cls(totNet)}"><b>${sign(totNet)}${totNet.toLocaleString()}</b></td></tr>`;
+  }
+  document.getElementById('td3DayTable').innerHTML = hasAny
+    ? `<thead><tr><th>အမည်</th><th>ထိုးငွေ</th><th>ပေါက်</th><th>တွဒ်</th><th>အကျန်</th></tr></thead><tbody>${rows}</tbody>`
+    : '';
+}
+
+// ---------- AGENTS ----------
+function renderAgentList() {
+  let card = document.getElementById('agentListCard');
+  if (agents.length === 0) {
+    card.innerHTML = `<div class="empty-note">အကောင့်များ မထည့်ရသေးပါ။<br>＋ ခလုတ်နှိပ်ပြီး ထည့်ပါ။</div>`;
+    return;
+  }
+  card.innerHTML = sortedAgents().map(a => {
+    let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
+    let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
+    return `<div class="agent-item">
+      <div>
+        <div class="agent-name">${a.name} <span class="tag ${tagClass}">${typeLabel}</span></div>
+        <div class="agent-meta">ကော်: ${a.comm}% · အဆ: ${a.payoutRate} · 3D: ${a.comm3d || 0}% / ${a.rate3d || 0}</div>
+      </div>
+      <div>
+        <button class="icon-btn" onclick="openAgentModal('${a.id}')">✏️</button>
+        <button class="icon-btn" onclick="deleteAgent('${a.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+const PICKER_OPTS = {
+  agentComm: Array.from({ length: 21 }, (_, i) => i),          // 2D %: 0..20
+  agentPayoutRate: [50, 55, 60, 65, 70, 75, 80, 85, 90, 95],  // 2D အဆ
+  agentComm3d: Array.from({ length: 31 }, (_, i) => i),        // 3D %: 0..30
+  agentRate3d: [400, 450, 500, 550, 600, 650]                  // 3D အဆ
+};
+function fillPicker(id, current) {
+  let el = document.getElementById(id);
+  let opts = PICKER_OPTS[id].slice();
+  let cur = (current === '' || current === null || current === undefined) ? null : Number(current);
+  let html = opts.map(v => `<option value="${v}">${v}</option>`).join('');
+  if (cur !== null && !opts.includes(cur)) {
+    html += `<option value="${cur}">${cur} (လက်ရှိ)</option>`;
+  }
+  el.innerHTML = html;
+}
+function openAgentModal(id) {
+  let a = id ? agents.find(x => x.id === id) : null;
+  document.getElementById('agentEditId').value = a ? a.id : '';
+  document.getElementById('agentModalTitle').textContent = a ? 'အကောင့် ပြင်ဆင်ရန်' : 'အကောင့်အသစ် ထည့်ရန်';
+  document.getElementById('agentName').value = a ? a.name : '';
+  fillPicker('agentComm', a ? a.comm : 15);
+  fillPicker('agentPayoutRate', a ? a.payoutRate : 80);
+  fillPicker('agentComm3d', a ? a.comm3d : 25);
+  fillPicker('agentRate3d', a ? a.rate3d : 550);
+  document.getElementById('agentComm').value = a ? a.comm : 15;
+  document.getElementById('agentPayoutRate').value = a ? a.payoutRate : 80;
+  document.getElementById('agentType').value = a ? a.type : 'user';
+  document.getElementById('agentComm3d').value = a ? a.comm3d : 25;
+  document.getElementById('agentRate3d').value = a ? a.rate3d : 550;
+  document.getElementById('agentModalBg').classList.add('show');
+}
+function closeAgentModal() {
+  document.getElementById('agentModalBg').classList.remove('show');
+}
+function saveAgent() {
+  let id = document.getElementById('agentEditId').value;
+  let name = document.getElementById('agentName').value.trim();
+  if (!name) { alert('အမည် ထည့်ပါ'); return; }
+  let data = {
+    id: id || Date.now().toString(),
+    name,
+    comm: Number(document.getElementById('agentComm').value) || 0,
+    payoutRate: Number(document.getElementById('agentPayoutRate').value) || 0,
+    type: document.getElementById('agentType').value,
+    comm3d: Number(document.getElementById('agentComm3d').value) || 0,
+    rate3d: Number(document.getElementById('agentRate3d').value) || 0
+  };
+  if (id) {
+    let idx = agents.findIndex(a => a.id === id);
+    if (idx >= 0) agents[idx] = data;
+  } else agents.push(data);
+  saveAgentsList(agents);
+  closeAgentModal();
+  renderAgentList();
+  toast('✅ သိမ်းပြီးပါပြီ');
+}
+function deleteAgent(id) {
+  let a = agents.find(x => x.id === id);
+  if (!a) return;
+  if (!confirm(a.name + ' ကို ဖျက်မှာလား? (သူ့စာရင်းတွေလည်း ပျက်မယ်)')) return;
+  agents = agents.filter(x => x.id !== id);
+  entries = entries.filter(e => e.agentId !== id);
+  td3Entries = td3Entries.filter(e => e.agentId !== id);
+  saveAgentsList(agents);
+  saveEntriesList(entries);
+  saveTd3EntriesList(td3Entries);
+  renderAgentList();
+  toast('🗑️ ဖျက်ပြီးပါပြီ');
+}
+
+// ---------- DEMO DATA ----------
+
+// ---------- DAY DETAIL (tap a report cell) ----------
+function dayLabel(dateStr) {
+  let p = dateStr.split('-');
+  let wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay()];
+  return Number(p[2]) + '.' + Number(p[1]) + '.' + p[0] + ' (' + wd + ')';
+}
+function showDayDetail(agentId, date) {
+  let a = agents.find(x => x.id === agentId);
+  if (!a) return;
+  let m = entries.find(e => e.date === date && e.shift === 'morning' && e.agentId === agentId);
+  let ev = entries.find(e => e.date === date && e.shift === 'evening' && e.agentId === agentId);
+  let bet = (m ? m.bet : 0) + (ev ? ev.bet : 0);
+  let payout = (m ? m.payout : 0) + (ev ? ev.payout : 0);
+  let net = netFor(a, bet, payout);
+  let row = (label, ex, shift) => {
+    let v = ex ? ('ထိုးငွေ <b>' + ex.bet.toLocaleString() + '</b> · ပေါက် <b>' + ex.payout.toLocaleString() + '</b>') : '<span style="color:#5b6577;">မရိုက်ရသေးပါ — နှိပ်ပြီး ရိုက်ပါ ›</span>';
+    return `<div class="detail-row" onclick="editShiftFromDetail('${agentId}', '${date}', '${shift}')">
+      <div class="d-label">${label}</div><div class="d-val">${v}</div></div>`;
+  };
+  document.getElementById('detailTitle').textContent = a.name + ' — ' + dayLabel(date);
+  document.getElementById('detailBody').innerHTML =
+    row('🌅 မနက်', m, 'morning') + row('🌙 ည', ev, 'evening') +
+    `<div class="detail-total"><span>စုစုပေါင်း</span><span>ထိုးငွေ ${bet.toLocaleString()} · ပေါက် ${payout.toLocaleString()}</span></div>` +
+    `<div class="detail-total"><span>အချုပ် (Net)</span><span class="${cls(net)}">${sign(net)}${net.toLocaleString()}</span></div>`;
+  document.getElementById('detailModalBg').classList.add('show');
+}
+function closeDetailModal() {
+  document.getElementById('detailModalBg').classList.remove('show');
+}
+function editShiftFromDetail(agentId, date, shift) {
+  closeDetailModal();
+  document.getElementById('entryDate').value = date;
+  setEntryMode('2d');
+  setShift(shift);
+  openAgentEntry(agentId);
+}
+function editTd3FromDetail(agentId, date) {
+  closeDetailModal();
+  document.getElementById('entryDate').value = date;
+  setEntryMode('3d');
+  openAgentEntry(agentId);
+}
+
+// ---------- JACKPOT REELS (slot-machine digit entry, no keyboard) ----------
+const REEL_H = 40;
+const REEL_COUNT = { bet: 8, payout: 8, tote: 8 };
+const REEL_FIELDS = ['bet', 'payout', 'tote'];
+const reelEls = {};
+function buildReels() {
+  REEL_FIELDS.forEach(f => {
+    let host = document.getElementById('reels-' + f);
+    if (!host) return;
+    host.innerHTML = '';
+    reelEls[f] = [];
+    let n = REEL_COUNT[f];
+    for (let i = 0; i < n; i++) {
+      let reel = document.createElement('div');
+      reel.className = 'reel';
+      let strip = document.createElement('div');
+      strip.className = 'reel-strip';
+      strip.dataset.field = f;
+      strip.dataset.pos = i;
+      for (let d = 0; d <= 9; d++) {
+        let cell = document.createElement('div');
+        cell.className = 'reel-digit';
+        cell.textContent = d;
+        strip.appendChild(cell);
+      }
+      strip.addEventListener('scroll', () => onReelScroll(strip));
+      strip.addEventListener('click', (e) => onReelTap(strip, e));
+      reel.appendChild(strip);
+      host.appendChild(reel);
+      reelEls[f].push(strip);
+      let fromRight = n - 1 - i;
+      if (fromRight > 0 && fromRight % 3 === 0) {
+        let comma = document.createElement('div');
+        comma.className = 'reel-comma';
+        comma.textContent = ',';
+        host.appendChild(comma);
+      }
+    }
+  });
+}
+function reelDigitAt(strip) {
+  return Math.max(0, Math.min(9, Math.round(strip.scrollTop / REEL_H)));
+}
+function reelsValue(f) {
+  let strips = reelEls[f] || [];
+  let v = 0;
+  strips.forEach(s => { v = v * 10 + reelDigitAt(s); });
+  return v;
+}
+function setReelDigit(strip, d) {
+  strip.scrollTop = d * REEL_H;
+}
+function syncReelsFromInputs() {
+  let map = entryMode === '2d'
+    ? { bet: 'aeBet', payout: 'aePayout' }
+    : { bet: 'aeBet3d', payout: 'aePayout3d', tote: 'aeTote3d' };
+  Object.keys(map).forEach(f => {
+    let val = Number(document.getElementById(map[f]).value) || 0;
+    let strips = reelEls[f] || [];
+    let n = strips.length;
+    for (let i = 0; i < n; i++) {
+      let place = Math.pow(10, n - 1 - i);
+      let d = Math.floor(val / place) % 10;
+      setReelDigit(strips[i], d);
+    }
+    paintReels(f);
+  });
+  updateAeNet();
+}
+function syncInputsFromReels() {
+  let map = entryMode === '2d'
+    ? { bet: 'aeBet', payout: 'aePayout' }
+    : { bet: 'aeBet3d', payout: 'aePayout3d', tote: 'aeTote3d' };
+  Object.keys(map).forEach(f => {
+    document.getElementById(map[f]).value = reelsValue(f);
+    paintReels(f);
+  });
+  updateAeNet();
+}
+function paintReels(f) {
+  let strips = reelEls[f] || [];
+  let val = reelsValue(f);
+  let n = strips.length;
+  for (let i = 0; i < n; i++) {
+    let place = Math.pow(10, n - 1 - i);
+    let d = Math.floor(val / place) % 10;
+    let leading = d === 0 && i < n - 1 && val < place;
+    let cell = strips[i].children && strips[i].children[d];
+    if (cell && cell.classList) cell.classList.toggle('dim', leading);
+  }
+}
+let reelTimer = 0;
+function onReelScroll(strip) {
+  clearTimeout(reelTimer);
+  reelTimer = setTimeout(() => {
+    strip.scrollTop = reelDigitAt(strip) * REEL_H;
+    syncInputsFromReels();
+  }, 120);
+}
+function onReelTap(strip, e) {
+  if (!strip.getBoundingClientRect) return;
+  let r = strip.getBoundingClientRect();
+  let y = e.clientY - r.top;
+  let d = reelDigitAt(strip);
+  if (y < REEL_H / 2) d = Math.min(9, d + 1);
+  else d = Math.max(0, d - 1);
+  setReelDigit(strip, d);
+  syncInputsFromReels();
+}
+
+// ---------- INIT ----------
+(function init() {
+  buildReels();
+  document.getElementById('entryDate').value = todayStr();
+  document.getElementById('entryDate').addEventListener('change', renderEntryList);
+  document.getElementById('td3Date').value = nextDrawDay();
+  document.getElementById('td3Date').addEventListener('change', renderTd3Day);
+  ['aeBet', 'aePayout', 'aeBet3d', 'aePayout3d', 'aeTote3d'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateAeNet);
+  });
+  setShift(currentShift);
+  setEntryMode('2d');
+})();
 
 // ---------- service worker ----------
 if('serviceWorker' in navigator) {
