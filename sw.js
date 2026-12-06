@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ledger-cache-v2'; /* v1.1: key gate added — bump so phones drop the old cached index.html */
+const CACHE_NAME = 'ledger-cache-v3'; /* v1.2: Daily Ledger rename + new logo — bump so phones drop the old cached index.html/icons */
 const urlsToCache = ['./', './index.html'];
 
 self.addEventListener('install', event => {

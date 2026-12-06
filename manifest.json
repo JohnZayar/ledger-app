@@ -1,6 +1,6 @@
 {
-  "name": "Ledger - Daily Account Summary",
-  "short_name": "Ledger",
+  "name": "Daily Ledger",
+  "short_name": "Daily Ledger",
   "description": "Offline daily bet/payout ledger with automatic weekly running totals.",
   "start_url": "./index.html",
   "display": "standalone",
