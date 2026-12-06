@@ -306,6 +306,11 @@
       <h2 data-i18n="note_title">Note — စုစုပေါင်း + လက်ကျန်</h2>
     </div>
     <div class="card card-tight">
+      <div class="weeknav">
+        <button class="btn btn-outline week-btn" onclick="changeNoteWeek(-1)">◀</button>
+        <span id="noteWeekLabel"></span>
+        <button class="btn btn-outline week-btn" onclick="changeNoteWeek(1)">▶</button>
+      </div>
       <div id="noteEmpty" class="empty-note" style="display:none;"><span data-i18n="note_empty">အကောင့်များ မရှိသေးပါ။</span></div>
       <div class="rep-scroll">
         <table class="rep" id="noteTable"></table>
@@ -1123,13 +1128,32 @@ function editTd3FromDetail(agentId, date) {
 }
 
 // ---------- NOTE (settlement sheet: per-agent totals + balance) ----------
-// Totals are AUTO-computed from the ledger (all-time nets) by noteTotalsFor.
-// If Po picks hand-typed totals instead, this one function returns
-// note.manual[a.id] and the edit modal's 2D/3D cells become editable.
+// WEEKLY (Pho Dec 6): the Note shows ONE week only — the week containing the
+// phone's date. Monday rolls it to the next week; ◀ / ▶ move a week back /
+// forward to see old weeks. The label (Daydate) follows the phone's date.
+// 2D entries fall Mon–Fri; a 3D draw day (1st/16th) can fall on a weekend, so
+// the filter is the full Mon–Sun week (no 3D entry is ever lost); the label
+// shows Mon ~ Fri like the 2D report. Balance (အကျန်) + settled stay per-person.
+let noteWeekOffset = 0;
+function noteWeekDates(offsetWeeks) {
+  let monday = getMondayOfWeek(offsetWeeks);
+  let dates = [];
+  for (let i = 0; i < 7; i++) {
+    let d = new Date(monday);
+    d.setDate(d.getDate() + i);
+    dates.push(fmtDate(d));
+  }
+  return dates;
+}
+function changeNoteWeek(delta) {
+  noteWeekOffset += delta;
+  renderNote();
+}
 function noteTotalsFor(a, balOverride) {
   let t2 = 0, t3 = 0;
-  entries.forEach(e => { if (e.agentId === a.id) t2 += netFor(a, e.bet, e.payout); });
-  td3Entries.forEach(e => { if (e.agentId === a.id) t3 += netFor3d(a, e.bet, e.payout, e.tote); });
+  let wk = noteWeekDates(noteWeekOffset);
+  entries.forEach(e => { if (e.agentId === a.id && wk.indexOf(e.date) >= 0) t2 += netFor(a, e.bet, e.payout); });
+  td3Entries.forEach(e => { if (e.agentId === a.id && wk.indexOf(e.date) >= 0) t3 += netFor3d(a, e.bet, e.payout, e.tote); });
   // အကျန် is a signed adjustment: it ADDS to (or SUBTRACTS from) the Total.
   let bal = (balOverride !== undefined) ? balOverride : (noteBalance(a) || 0);
   return { d2: t2, d3: t3, bal: bal, total: t2 + t3 + bal };
@@ -1139,6 +1163,9 @@ function noteBalance(a) {
   return (v === undefined || v === null) ? null : Number(v);
 }
 function renderNote() {
+  let wk = noteWeekDates(noteWeekOffset);
+  let shortD = d => { let p = d.split('-'); return Number(p[1]) + '/' + Number(p[2]); };
+  document.getElementById('noteWeekLabel').textContent = shortD(wk[0]) + ' ~ ' + shortD(wk[4]);
   let emptyEl = document.getElementById('noteEmpty');
   if (agents.length === 0) {
     emptyEl.style.display = 'block';
