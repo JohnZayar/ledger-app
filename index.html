@@ -98,6 +98,19 @@
   .detail-row .d-val { font-size: 13px; color: #cbd3dd; text-align: right; }
   .detail-row .d-val b { color: #e8eaed; }
   .detail-total { display: flex; justify-content: space-between; padding: 11px 2px; font-size: 13.5px; font-weight: 700; }
+  .note-settled td { color: #f87171 !important; text-decoration: line-through; }
+  .note-settled td.name-cell { color: #f87171; }
+  .note-row { cursor: pointer; }
+  .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .pin-pad button { background: #0a0e14; border: 1px solid #2a3341; color: #e8eaed; border-radius: 50%; width: 62px; height: 62px; font-size: 22px; font-weight: 700; margin: 0 auto; cursor: pointer; }
+  .pin-pad button:active { border-color: #f0b429; }
+  .pin-dots { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+  .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #8b94a3; }
+  .pin-dot.on { background: #f0b429; border-color: #f0b429; }
+  .pin-err { color: #f87171; font-size: 13px; text-align: center; margin-top: 10px; min-height: 18px; }
+  #lockScreen { display: none; position: fixed; inset: 0; background: #0a0e14; z-index: 300; padding: 48px 20px; text-align: center; }
+  #lockScreen.show { display: block; }
+  .link-btn { background: none; border: none; color: #7ea8ff; font-size: 13px; margin-top: 18px; cursor: pointer; text-decoration: underline; }
   td.tap-cell { cursor: pointer; }
   td.tap-cell:active { background: #1a2230; }
   #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #34d399; color: #06281c; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; z-index: 200; display: none; }
@@ -106,8 +119,8 @@
 <body>
 
 <header>
-  <h1>📒 စာရင်းချုပ် Ledger</h1>
-  <div class="sub">2D / 3D စာရင်းကိုင်</div>
+  <h1>📒 <span data-i18n="app_title">စာရင်းချုပ် Ledger</span></h1>
+  <div class="sub"><span data-i18n="app_sub">2D / 3D စာရင်းကိုင်</span></div>
 </header>
 
 <main>
@@ -117,23 +130,33 @@
     <div class="home-grid">
       <div class="home-btn" onclick="showScreen('entry')">
         <span class="hb-icon">✏️</span>
-        <div class="hb-title">စာရင်းသွင်း</div>
-        <div class="hb-sub">ထိုးငွေ · ပေါက်ငွေ ရိုက်ရန်</div>
+        <div class="hb-title" data-i18n="home_entry">စာရင်းသွင်း</div>
+        <div class="hb-sub" data-i18n="home_entry_sub">ထိုးငွေ · ပေါက်ငွေ ရိုက်ရန်</div>
       </div>
       <div class="home-btn" onclick="showScreen('2dtotal')">
         <span class="hb-icon">📊</span>
-        <div class="hb-title">2D ချုပ်</div>
-        <div class="hb-sub">2D Total · အပတ်ချုပ်</div>
+        <div class="hb-title" data-i18n="home_2d">2D ချုပ်</div>
+        <div class="hb-sub" data-i18n="home_2d_sub">2D Total · အပတ်ချုပ်</div>
       </div>
       <div class="home-btn" onclick="showScreen('3dtotal')">
         <span class="hb-icon">📈</span>
-        <div class="hb-title">3D ချုပ်</div>
-        <div class="hb-sub">3D Total · 1 ရက် / 16 ရက်</div>
+        <div class="hb-title" data-i18n="home_3d">3D ချုပ်</div>
+        <div class="hb-sub" data-i18n="home_3d_sub">3D Total · 1 ရက် / 16 ရက်</div>
       </div>
       <div class="home-btn" onclick="showScreen('agents')">
         <span class="hb-icon">👥</span>
-        <div class="hb-title">အကောင့်များ</div>
-        <div class="hb-sub">Accounts · ထိုးသား / အကန့်</div>
+        <div class="hb-title" data-i18n="home_agents">အကောင့်များ</div>
+        <div class="hb-sub" data-i18n="home_agents_sub">Accounts · ထိုးသား / အကန်</div>
+      </div>
+      <div class="home-btn" onclick="showScreen('note')">
+        <span class="hb-icon">📝</span>
+        <div class="hb-title" data-i18n="home_note">Note</div>
+        <div class="hb-sub" data-i18n="home_note_sub">စုစုပေါင်း · လက်ကျန်</div>
+      </div>
+      <div class="home-btn" onclick="showScreen('setting')">
+        <span class="hb-icon">⚙️</span>
+        <div class="hb-title" data-i18n="home_setting">Setting</div>
+        <div class="hb-sub" data-i18n="home_setting_sub">Reset · ဘာသာ · ပက်ဝက်</div>
       </div>
     </div>
   </div>
@@ -141,13 +164,13 @@
   <!-- ENTRY LIST -->
   <div id="screen-entry" class="screen">
     <div class="screen-head">
-      <button class="back-btn" onclick="goBack()">‹ ပင်မ</button>
-      <h2>စာရင်းသွင်း</h2>
+      <button class="back-btn" onclick="goBack()">‹ <span data-i18n="back_home">ပင်မ</span></button>
+      <h2 data-i18n="entry_title">စာရင်းသွင်း</h2>
     </div>
     <div class="card">
       <div class="row">
         <div style="flex:1;">
-          <label>အမျိုးအစား</label>
+          <label data-i18n="type_label">အမျိုးအစား</label>
           <div class="shift-toggle">
             <button id="mode2dBtn" class="active" onclick="setEntryMode('2d')">2D</button>
             <button id="mode3dBtn" onclick="setEntryMode('3d')">3D</button>
@@ -156,28 +179,28 @@
       </div>
       <div class="row">
         <div style="flex:1;">
-          <label>ရက်စွဲ</label>
+          <label data-i18n="date_label">ရက်စွဲ</label>
           <input type="date" id="entryDate">
         </div>
       </div>
       <div class="row" id="entryShiftRow">
         <div style="flex:1;">
-          <label>ပွဲစဉ်</label>
+          <label data-i18n="shift_label">ပွဲစဉ်</label>
           <div class="shift-toggle">
-            <button id="shiftMorningBtn" onclick="setShift('morning')">မနက်</button>
-            <button id="shiftEveningBtn" onclick="setShift('evening')">ည</button>
+            <button id="shiftMorningBtn" onclick="setShift('morning')" data-i18n="morning">မနက်</button>
+            <button id="shiftEveningBtn" onclick="setShift('evening')" data-i18n="evening">ည</button>
           </div>
         </div>
       </div>
     </div>
     <div class="card" id="entryAgentListCard"><!-- filled by JS --></div>
-    <div style="text-align:center; font-size:11.5px; color:#5b6577;">အကောင့်ကို နှိပ်ပြီး သီးခြား ရိုက်ပါ</div>
+    <div style="text-align:center; font-size:11.5px; color:#5b6577;" data-i18n="entry_hint">အကောင့်ကို နှိပ်ပြီး သီးခြား ရိုက်ပါ</div>
   </div>
 
   <!-- PER-AGENT ENTRY -->
   <div id="screen-agent-entry" class="screen">
     <div class="screen-head">
-      <button class="back-btn" onclick="goBack()">‹ စာရင်း</button>
+      <button class="back-btn" onclick="goBack()">‹ <span data-i18n="back_list">စာရင်း</span></button>
       <h2 id="agentEntryTitle">အကောင့်</h2>
     </div>
     <div class="card">
@@ -191,32 +214,32 @@
         <input type="number" id="aeTote3d">
       </div>
       <div class="reel-field" id="reelFieldBet">
-        <label>ထိုးငွေ (Bet)</label>
+        <label data-i18n="bet_label">ထိုးငွေ (Bet)</label>
         <div class="reels amount-box" id="reels-bet"></div>
       </div>
       <div class="reel-field" id="reelFieldPayout">
-        <label>ပေါက်ငွေ (Hit Amt)</label>
+        <label data-i18n="payout_label">ပေါက်ငွေ (Hit Amt)</label>
         <div class="reels amount-box" id="reels-payout"></div>
       </div>
       <div class="reel-field" id="reelFieldTote" style="display:none;">
-        <label>တွဒ်</label>
+        <label data-i18n="tote_label">တွဒ်</label>
         <div class="reels amount-box" id="reels-tote"></div>
       </div>
-      <div class="reel-hint">ဂဏန်းကို အပေါ်/အောက် ပွတ်ဆွဲပါ · အပေါ်နှိပ်ရင် +1 · အောက်နှိပ်ရင် −1</div>
+      <div class="reel-hint" data-i18n="reel_hint">ဂဏန်းကို အပေါ်/အောက် ပွတ်ဆွဲပါ · အပေါ်နှိပ်ရင် +1 · အောက်နှိပ်ရင် −1</div>
       <div class="echo" id="aeEcho"></div>
       <div class="net-preview">
-        <span>အချုပ် (Net)</span>
+        <span data-i18n="net_label">အချုပ် (Net)</span>
         <b id="aeNetPreview" class="zero">0</b>
       </div>
     </div>
-    <button class="btn btn-gold btn-block" onclick="saveAgentEntry()">💾 သိမ်းမည်</button>
+    <button class="btn btn-gold btn-block" onclick="saveAgentEntry()" data-i18n="save_btn">💾 သိမ်းမည်</button>
   </div>
 
   <!-- 2D TOTAL -->
   <div id="screen-2dtotal" class="screen">
     <div class="screen-head">
-      <button class="back-btn" onclick="goBack()">‹ ပင်မ</button>
-      <h2>2D ချုပ် — အပတ်ချုပ်</h2>
+      <button class="back-btn" onclick="goBack()">‹ <span data-i18n="back_home">ပင်မ</span></button>
+      <h2 data-i18n="report_title">2D ချုပ် — အပတ်ချုပ်</h2>
     </div>
     <div class="card card-tight">
       <div class="weeknav">
@@ -224,7 +247,7 @@
         <span id="weekLabel"></span>
         <button class="btn btn-outline week-btn" onclick="changeWeek(1)">▶</button>
       </div>
-      <div id="repEmpty" class="empty-note" style="display:none;">အကောင့်များ မရှိသေးပါ။<br>အကောင့်များ စာမျက်နှာကနေ အရင်ထည့်ပါ။</div>
+      <div id="repEmpty" class="empty-note" style="display:none;"><span data-i18n="report_empty">အကောင့်များ မရှိသေးပါ။ အကောင့်များ စာမျက်နှာကနေ အရင်ထည့်ပါ။</span></div>
       <div class="rep-scroll">
         <table class="rep" id="repTable"></table>
       </div>
@@ -234,19 +257,19 @@
   <!-- 3D TOTAL -->
   <div id="screen-3dtotal" class="screen">
     <div class="screen-head">
-      <button class="back-btn" onclick="goBack()">‹ ပင်မ</button>
-      <h2>3D ချုပ်</h2>
+      <button class="back-btn" onclick="goBack()">‹ <span data-i18n="back_home">ပင်မ</span></button>
+      <h2 data-i18n="td3_title">3D ချုပ်</h2>
     </div>
     <div class="card">
-      <label>ထွက်တဲ့ ရက် ရွေးပါ (၁ လမှာ ၁ ရက် နဲ့ ၁၆ ရက် ၂ ခါပဲ)</label>
+      <label data-i18n="td3_label">ထွက်တဲ့ ရက် ရွေးပါ (၁ လမှာ ၁ ရက် နဲ့ ၁၆ ရက် ၂ ခါပဲ)</label>
       <input type="date" id="td3Date">
       <div class="row" style="margin-top:10px;">
-        <button class="btn btn-outline btn-block" onclick="setTd3DrawDay(1)">1 ရက်</button>
-        <button class="btn btn-outline btn-block" onclick="setTd3DrawDay(16)">16 ရက်</button>
+        <button class="btn btn-outline btn-block" onclick="setTd3DrawDay(1)" data-i18n="td3_day1">1 ရက်</button>
+        <button class="btn btn-outline btn-block" onclick="setTd3DrawDay(16)" data-i18n="td3_day16">16 ရက်</button>
       </div>
     </div>
     <div class="card card-tight">
-      <div id="td3DayEmpty" class="empty-note" style="display:none;">ဒီရက်မှာ စာရင်း မရှိသေးပါ။</div>
+      <div id="td3DayEmpty" class="empty-note" style="display:none;"><span data-i18n="td3_empty">ဒီရက်မှာ စာရင်း မရှိသေးပါ။</span></div>
       <div class="rep-scroll">
         <table class="rep" id="td3DayTable"></table>
       </div>
@@ -256,10 +279,53 @@
   <!-- AGENTS -->
   <div id="screen-agents" class="screen">
     <div class="screen-head">
-      <button class="back-btn" onclick="goBack()">‹ ပင်မ</button>
-      <h2>အကောင့်များ</h2>
+      <button class="back-btn" onclick="goBack()">‹ <span data-i18n="back_home">ပင်မ</span></button>
+      <h2 data-i18n="agents_title">အကောင့်များ</h2>
     </div>
     <div class="card" id="agentListCard"><!-- filled by JS --></div>
+  </div>
+
+  <!-- NOTE -->
+  <div id="screen-note" class="screen">
+    <div class="screen-head">
+      <button class="back-btn" onclick="goBack()">‹ <span data-i18n="back_home">ပင်မ</span></button>
+      <h2 data-i18n="note_title">Note — စုစုပေါင်း + လက်ကျန်</h2>
+    </div>
+    <div class="card card-tight">
+      <div id="noteEmpty" class="empty-note" style="display:none;"><span data-i18n="note_empty">အကောင့်များ မရှိသေးပါ။</span></div>
+      <div class="rep-scroll">
+        <table class="rep" id="noteTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTING -->
+  <div id="screen-setting" class="screen">
+    <div class="screen-head">
+      <button class="back-btn" onclick="goBack()">‹ <span data-i18n="back_home">ပင်မ</span></button>
+      <h2 data-i18n="setting_title">Setting</h2>
+    </div>
+    <div class="card">
+      <label data-i18n="setting_lang">ဘာသာစကား</label>
+      <div class="shift-toggle">
+        <button id="langMyBtn" onclick="setLang('my')">မြန်မာ</button>
+        <button id="langEnBtn" onclick="setLang('en')">English</button>
+      </div>
+    </div>
+    <div class="card">
+      <label data-i18n="setting_pin">ပက်ဝက် (App Lock)</label>
+      <div class="agent-meta" id="pinStatus"></div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-outline btn-block" id="pinBtn" onclick="openPinModal()">ပက်ဝက် သတ်မှတ်မယ်</button>
+      </div>
+    </div>
+    <div class="card">
+      <label data-i18n="setting_reset">Reset</label>
+      <div class="agent-meta" data-i18n="reset_note">အကောင့် · စာရင်း · Note · ပက်ဝက် အားလုံး ပျက်မယ်</div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-outline btn-block" id="resetBtn" onclick="confirmReset()">ဒေတာအားလုံး ရှင်းမယ်</button>
+      </div>
+    </div>
   </div>
 
 </main>
@@ -273,46 +339,46 @@
     <input type="hidden" id="agentEditId">
     <div class="row">
       <div style="flex:1;">
-        <label>အမည်</label>
-        <input type="text" id="agentName" placeholder="ဥပမာ - 11">
+        <label data-i18n="name_label">အမည်</label>
+        <input type="text" id="agentName" data-i18n-ph="name_ph" placeholder="ဥပမာ - 11">
       </div>
     </div>
     <div class="row">
       <div style="flex:1;">
-        <label>ကော်မရှင် %</label>
+        <label data-i18n="comm_label">ကော်မရှင် %</label>
         <select id="agentComm"></select>
       </div>
       <div style="flex:1;">
-        <label>အဆ (ပေါက်ဆ)</label>
+        <label data-i18n="rate_label">အဆ (ပေါက်ဆ)</label>
         <select id="agentPayoutRate"></select>
       </div>
     </div>
     <div class="row">
       <div style="flex:1;">
-        <label>အမျိုးအစား</label>
+        <label data-i18n="type_label2">အမျိုးအစား</label>
         <select id="agentType">
-          <option value="user">ထိုးသား</option>
-          <option value="akan">အကန်</option>
+          <option value="user" data-i18n="user_tag">ထိုးသား</option>
+          <option value="akan" data-i18n="akan_tag">အကန်</option>
         </select>
       </div>
     </div>
     <div style="border-top:1px solid #2a3341; margin-top:12px; padding-top:10px;">
-      <label style="color:#f0b429; font-weight:700; margin-bottom:8px;">3D Setting</label>
+      <label style="color:#f0b429; font-weight:700; margin-bottom:8px;" data-i18n="setting_3d">3D Setting</label>
       <div class="row">
         <div style="flex:1;">
-          <label>ကော်% (3D)</label>
+          <label data-i18n="comm3d_label">ကော်% (3D)</label>
           <select id="agentComm3d"></select>
         </div>
         <div style="flex:1;">
-          <label>အဆ (ပေါက်ချေး)</label>
+          <label data-i18n="rate3d_label">အဆ (ပေါက်ချေး)</label>
           <select id="agentRate3d"></select>
         </div>
       </div>
-      <div class="agent-meta" style="margin-top:4px;">တွဒ်ဆ (Tote) — 10 ဆ ပုံသေ</div>
+      <div class="agent-meta" style="margin-top:4px;" data-i18n="tote_fixed">တွဒ်ဆ (Tote) — 10 ဆ ပုံသေ</div>
     </div>
     <div class="actions">
-      <button class="btn btn-outline btn-block" onclick="closeAgentModal()">ပယ်ဖျက်</button>
-      <button class="btn btn-gold btn-block" onclick="saveAgent()">သိမ်းမည်</button>
+      <button class="btn btn-outline btn-block" onclick="closeAgentModal()" data-i18n="cancel_btn">ပယ်ဖျက်</button>
+      <button class="btn btn-gold btn-block" onclick="saveAgent()" data-i18n="save_btn">သိမ်းမည်</button>
     </div>
   </div>
 </div>
@@ -323,9 +389,59 @@
     <h2 id="detailTitle">အသေးစိတ်</h2>
     <div id="detailBody"></div>
     <div class="actions">
-      <button class="btn btn-gold btn-block" onclick="closeDetailModal()">ပိတ်မည်</button>
+      <button class="btn btn-gold btn-block" onclick="closeDetailModal()" data-i18n="close_btn">ပိတ်မည်</button>
     </div>
   </div>
+</div>
+
+<!-- Note edit modal (long-press a Note row) -->
+<div class="modal-bg" id="noteModalBg">
+  <div class="modal">
+    <h2 id="noteModalTitle">Note</h2>
+    <div class="agent-meta" id="noteModalTotals" style="font-size:13px; color:#cbd3dd;"></div>
+    <input type="hidden" id="noteBal" value="">
+    <div class="reel-field">
+      <label data-i18n="note_bal_label">လက်ကျန် (ကျန်ငွေ)</label>
+      <div class="reels amount-box" id="reels-notebal"></div>
+    </div>
+    <div class="reel-hint" data-i18n="reel_hint">ဂဏန်းကို အပေါ်/အောက် ပွတ်ဆွဲပါ · အပေါ်နှိပ်ရင် +1 · အောက်နှိပ်ရင် −1</div>
+    <div class="echo" id="noteBalEcho"></div>
+    <div class="row" style="margin-top:14px;">
+      <button class="btn btn-block" id="noteSettledBtn" onclick="toggleNoteSettled()">ငွေရှင်းပြီး</button>
+    </div>
+    <div class="actions">
+      <button class="btn btn-outline btn-block" onclick="closeNoteModal()" data-i18n="cancel_btn">ပယ်ဖျက်</button>
+      <button class="btn btn-gold btn-block" onclick="saveNoteEdit()" data-i18n="save_btn">💾 သိမ်းမည်</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN modal (set / change / remove) -->
+<div class="modal-bg" id="pinModalBg">
+  <div class="modal" style="text-align:center;">
+    <h2 id="pinModalTitle">ပက်ဝက်</h2>
+    <div class="agent-meta" id="pinModalSub" style="text-align:center;"></div>
+    <div class="pin-dots" id="pinDots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div class="pin-err" id="pinErr"></div>
+    <div class="pin-pad" id="pinPad"></div>
+    <div class="actions">
+      <button class="btn btn-outline btn-block" id="pinRemoveBtn" onclick="pinRemoveStart()" style="display:none;">ပက်ဝက် ဖြုတ်မယ်</button>
+      <button class="btn btn-outline btn-block" onclick="closePinModal()" data-i18n="cancel_btn">ပယ်ဖျက်</button>
+    </div>
+  </div>
+</div>
+
+<!-- App lock screen -->
+<div id="lockScreen">
+  <h2 style="color:#f0b429; font-size:17px; margin-top:20px;" data-i18n="lock_title">ပက်ဝက် ရိုက်ပါ</h2>
+  <div class="pin-dots" id="lockDots">
+    <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+  </div>
+  <div class="pin-err" id="lockErr"></div>
+  <div class="pin-pad" id="lockPad" style="max-width:260px; margin-left:auto; margin-right:auto;"></div>
+  <button class="link-btn" onclick="forgotPin()" data-i18n="lock_forgot">ပက်ဝက် မေ့သွားတယ်</button>
 </div>
 
 <div id="toast"></div>
@@ -333,9 +449,12 @@
 <script>
 // ---------- storage (widget bridge — the only durable state here) ----------
 // ---------- storage (localStorage on the phone — same keys as the original app) ----------
-const LS_KEYS = { agents: 'ledger_agents', entries: 'ledger_entries', td3Entries: 'ledger_td3_entries' };
+const LS_KEYS = { agents: 'ledger_agents', entries: 'ledger_entries', td3Entries: 'ledger_td3_entries', note: 'ledger_note', settings: 'ledger_settings' };
 function lsLoad(key) {
   try { let v = localStorage.getItem(key); return v ? JSON.parse(v) : []; } catch (e) { return []; }
+}
+function lsLoadObj(key, fb) {
+  try { let v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch (e) { return fb; }
 }
 function lsSave(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
@@ -343,6 +462,9 @@ function lsSave(key, val) {
 let agents = [];
 let entries = [];
 let td3Entries = [];
+let note = { balances: {}, settled: {} };
+let settings = { lang: 'my', pin: null };
+let lang = 'my';
 // အကန် (dealer) is ALWAYS listed below every ထိုးသား (player) —
 // when a new ထိုးသား is added, အကန် is pushed down below them.
 function sortedAgents() {
@@ -357,32 +479,162 @@ function applyState(s) {
   agents = Array.isArray(s.agents) ? s.agents : [];
   entries = Array.isArray(s.entries) ? s.entries : [];
   td3Entries = Array.isArray(s.td3Entries) ? s.td3Entries : [];
+  note = (s.note && typeof s.note === 'object') ? s.note : { balances: {}, settled: {} };
+  if (!note.balances) note.balances = {};
+  if (!note.settled) note.settled = {};
+  settings = (s.settings && typeof s.settings === 'object') ? s.settings : { lang: 'my', pin: null };
+  if (settings.lang !== 'en' && settings.lang !== 'my') settings.lang = 'my';
+  lang = settings.lang;
 }
 function renderCurrent() {
   if (currentScreen === 'entry') renderEntryList();
   else if (currentScreen === '2dtotal') renderReport();
   else if (currentScreen === '3dtotal') renderTd3Day();
   else if (currentScreen === 'agents') renderAgentList();
+  else if (currentScreen === 'note') renderNote();
+  else if (currentScreen === 'setting') renderSettings();
 }
 applyState({
   agents: lsLoad(LS_KEYS.agents),
   entries: lsLoad(LS_KEYS.entries),
-  td3Entries: lsLoad(LS_KEYS.td3Entries)
+  td3Entries: lsLoad(LS_KEYS.td3Entries),
+  note: lsLoadObj(LS_KEYS.note, { balances: {}, settled: {} }),
+  settings: lsLoadObj(LS_KEYS.settings, { lang: 'my', pin: null })
 });
 function persist() {
   lsSave(LS_KEYS.agents, agents);
   lsSave(LS_KEYS.entries, entries);
   lsSave(LS_KEYS.td3Entries, td3Entries);
+  lsSave(LS_KEYS.note, note);
+  lsSave(LS_KEYS.settings, settings);
 }
 function saveAgentsList() { persist(); }
 function saveEntriesList() { persist(); }
 function saveTd3EntriesList() { persist(); }
+function saveNoteList() { persist(); }
+function saveSettingsList() { persist(); }
 
 function toast(msg) {
   let t = document.getElementById('toast');
   t.textContent = msg;
   t.style.display = 'block';
   setTimeout(() => t.style.display = 'none', 1600);
+}
+
+// ---------- LANGUAGE (မြန်မာ / English) ----------
+const STR = {
+  my: {
+    app_title: 'စာရင်းချုပ် Ledger', app_sub: '2D / 3D စာရင်းကိုင်',
+    home_entry: 'စာရင်းသွင်း', home_entry_sub: 'ထိုးငွေ · ပေါက်ငွေ ရိုက်ရန်',
+    home_2d: '2D ချုပ်', home_2d_sub: '2D Total · အပတ်ချုပ်',
+    home_3d: '3D ချုပ်', home_3d_sub: '3D Total · 1 ရက် / 16 ရက်',
+    home_agents: 'အကောင့်များ', home_agents_sub: 'Accounts · ထိုးသား / အကန်',
+    home_note: 'Note', home_note_sub: 'စုစုပေါင်း · လက်ကျန်',
+    home_setting: 'Setting', home_setting_sub: 'Reset · ဘာသာ · ပက်ဝက်',
+    back_home: 'ပင်မ', back_list: 'စာရင်း',
+    entry_title: 'စာရင်းသွင်း', type_label: 'အမျိုးအစား', date_label: 'ရက်စွဲ', shift_label: 'ပွဲစဉ်',
+    morning: 'မနက်', evening: 'ည', entry_hint: 'အကောင့်ကို နှိပ်ပြီး သီးခြား ရိုက်ပါ',
+    bet_label: 'ထိုးငွေ (Bet)', payout_label: 'ပေါက်ငွေ (Hit Amt)', tote_label: 'တွဒ်',
+    reel_hint: 'ဂဏန်းကို အပေါ်/အောက် ပွတ်ဆွဲပါ · အပေါ်နှိပ်ရင် +1 · အောက်နှိပ်ရင် −1',
+    net_label: 'အချုပ် (Net)', save_btn: '💾 သိမ်းမည်',
+    entry_2d: '2D ရိုက်ရန်', entry_3d: '3D ရိုက်ရန်',
+    report_title: '2D ချုပ် — အပတ်ချုပ်', report_empty: 'အကောင့်များ မရှိသေးပါ။ အကောင့်များ စာမျက်နှာကနေ အရင်ထည့်ပါ။',
+    agents_empty: 'အကောင့်များ မထည့်ရသေးပါ။ ＋ ခလုတ်နှိပ်ပြီး ထည့်ပါ။',
+    td3_title: '3D ချုပ်', td3_label: 'ထွက်တဲ့ ရက် ရွေးပါ (၁ လမှာ ၁ ရက် နဲ့ ၁၆ ရက် ၂ ခါပဲ)',
+    td3_day1: '1 ရက်', td3_day16: '16 ရက်', td3_empty: 'ဒီရက်မှာ စာရင်း မရှိသေးပါ။',
+    agents_title: 'အကောင့်များ',
+    name_label: 'အမည်', name_ph: 'ဥပမာ - 11',
+    comm_label: 'ကော်မရှင် %', rate_label: 'အဆ (ပေါက်ဆ)', type_label2: 'အမျိုးအစား',
+    user_tag: 'ထိုးသား', akan_tag: 'အကန်', setting_3d: '3D Setting',
+    comm3d_label: 'ကော်% (3D)', rate3d_label: 'အဆ (ပေါက်ချေး)', tote_fixed: 'တွဒ်ဆ (Tote) — 10 ဆ ပုံသေ',
+    cancel_btn: 'ပယ်ဖျက်', close_btn: 'ပိတ်မည်',
+    col_name: 'အမည်', col_bet: 'ထိုးငွေ', col_payout: 'ပေါက်', col_tote: 'တွဒ်', col_net: 'အကျန်', col_balance: 'လက်ကျန်',
+    total_col: 'Total', grand_total: 'စုစုပေါင်း', not_entered: 'မရိုက်ရသေးပါ',
+    echo_bet: 'ထိုးငွေ ', echo_hit: ' · ပေါက် ', echo_tote: ' · တွဒ် ',
+    toast_saved: '✅ သိမ်းပြီးပါပြီ', toast_deleted: '🗑️ ဖျက်ပြီးပါပြီ',
+    alert_name: 'အမည် ထည့်ပါ', confirm_delete: ' ကို ဖျက်မှာလား? (သူ့စာရင်းတွေလည်း ပျက်မယ်)',
+    detail_morning: '🌅 မနက်', detail_evening: '🌙 ည',
+    detail_not_entered: 'မရိုက်ရသေးပါ — နှိပ်ပြီး ရိုက်ပါ ›', detail_total: 'စုစုပေါင်း',
+    modal_new: 'အကောင့်အသစ် ထည့်ရန်', modal_edit: 'အကောင့် ပြင်ဆင်ရန်', current_tag: '(လက်ရှိ)',
+    agent_meta: 'ကော်: ', agent_meta_rate: '% · အဆ: ', agent_meta_3d: ' · 3D: ', agent_meta_3d_sep: '% / ',
+    note_title: 'Note — စုစုပေါင်း + လက်ကျန်', note_empty: 'အကောင့်များ မရှိသေးပါ။',
+    note_bal_label: 'လက်ကျန် (ကျန်ငွေ)', note_settled: 'ငွေရှင်းပြီး', note_unsettled: 'မရှင်းသေးဘူး',
+    note_edit_suffix: ' — ပြင်ဆင်ရန်',
+    setting_title: 'Setting', setting_lang: 'ဘာသာစကား', setting_pin: 'ပက်ဝက် (App Lock)',
+    pin_set: 'ပက်ဝက် သတ်မှတ်မယ်', pin_change: 'ပက်ဝက် ပြောင်းမယ် / ဖြုတ်မယ်',
+    pin_status_on: 'ပက်ဝက် ဖွင့်ထားတယ်', pin_status_off: 'ပက်ဝက် မဖွင့်ရသေးဘူး',
+    setting_reset: 'Reset', reset_note: 'အကောင့် · စာရင်း · Note · ပက်ဝက် အားလုံး ပျက်မယ်',
+    reset_btn: 'ဒေတာအားလုံး ရှင်းမယ်', reset_confirm: 'သေချာလား? ထပ်နှိပ်ပြီး ဖျက်မယ်', reset_done: 'ဒေတာ အားလုံး ရှင်းပြီးပါပြီ',
+    pin_enter: 'ပက်ဝက် ၄ လုံး ရိုက်ပါ', pin_confirm: 'ထပ်ရိုက်ပြီး အတည်ပြုပါ',
+    pin_mismatch: 'ပက်ဝက် မတူဘူး — အစကနေ ပြန်ရိုက်ပါ', pin_current: 'ပက်ဝက် အဟောင်း ရိုက်ပါ',
+    pin_saved: 'ပက်ဝက် သိမ်းပြီးပါပြီ', pin_removed: 'ပက်ဝက် ဖြုတ်ပြီးပါပြီ',
+    lock_title: 'ပက်ဝက် ရိုက်ပါ', lock_wrong: 'ပက်ဝက် မှားနေတယ်', lock_forgot: 'ပက်ဝက် မေ့သွားတယ်',
+    forgot_confirm: 'ပက်ဝက် မေ့သွားရင် ဒေတာ အားလုံး ရှင်းမှပဲ ရမယ်။ ရှင်းမှာလား?'
+  },
+  en: {
+    app_title: 'Ledger', app_sub: '2D / 3D ledger',
+    home_entry: 'Entry', home_entry_sub: 'Enter bet · payout',
+    home_2d: '2D Total', home_2d_sub: 'Weekly total',
+    home_3d: '3D Total', home_3d_sub: 'Draw days 1st / 16th',
+    home_agents: 'Accounts', home_agents_sub: 'Players / Dealer',
+    home_note: 'Note', home_note_sub: 'Totals · Balances',
+    home_setting: 'Setting', home_setting_sub: 'Reset · Language · PIN',
+    back_home: 'Home', back_list: 'List',
+    entry_title: 'Entry', type_label: 'Type', date_label: 'Date', shift_label: 'Shift',
+    morning: 'Morning', evening: 'Evening', entry_hint: 'Tap an account to enter',
+    bet_label: 'Bet', payout_label: 'Hit Amt', tote_label: 'Tote',
+    reel_hint: 'Flick digits up/down · tap top +1 · bottom −1',
+    net_label: 'Net', save_btn: '💾 Save',
+    entry_2d: 'Enter 2D', entry_3d: 'Enter 3D',
+    report_title: '2D Total — Weekly', report_empty: 'No accounts yet. Add one from the Accounts screen first.',
+    agents_empty: 'No accounts yet. Tap ＋ to add one.',
+    td3_title: '3D Total', td3_label: 'Pick the draw day (1st and 16th, twice a month)',
+    td3_day1: '1st', td3_day16: '16th', td3_empty: 'No entries on this day yet.',
+    agents_title: 'Accounts',
+    name_label: 'Name', name_ph: 'e.g. 11',
+    comm_label: 'Commission %', rate_label: 'Payout ×', type_label2: 'Type',
+    user_tag: 'Player', akan_tag: 'Dealer', setting_3d: '3D Setting',
+    comm3d_label: 'Commission % (3D)', rate3d_label: 'Payout × (3D)', tote_fixed: 'Tote — fixed ×10',
+    cancel_btn: 'Cancel', close_btn: 'Close',
+    col_name: 'Name', col_bet: 'Bet', col_payout: 'Hit', col_tote: 'Tote', col_net: 'Net', col_balance: 'Balance',
+    total_col: 'Total', grand_total: 'Grand total', not_entered: 'Not entered yet',
+    echo_bet: 'Bet ', echo_hit: ' · Hit ', echo_tote: ' · Tote ',
+    toast_saved: '✅ Saved', toast_deleted: '🗑️ Deleted',
+    alert_name: 'Enter a name', confirm_delete: ' — delete? (Their entries go too)',
+    detail_morning: '🌅 Morning', detail_evening: '🌙 Evening',
+    detail_not_entered: 'Not entered yet — tap to enter ›', detail_total: 'Total',
+    modal_new: 'Add account', modal_edit: 'Edit account', current_tag: '(current)',
+    agent_meta: 'Comm: ', agent_meta_rate: '% · ×', agent_meta_3d: ' · 3D: ', agent_meta_3d_sep: '% / ',
+    note_title: 'Note — Totals + Balances', note_empty: 'No accounts yet.',
+    note_bal_label: 'Balance (remaining)', note_settled: 'Settled', note_unsettled: 'Not settled',
+    note_edit_suffix: ' — Edit',
+    setting_title: 'Settings', setting_lang: 'Language', setting_pin: 'PIN (App Lock)',
+    pin_set: 'Set PIN', pin_change: 'Change / remove PIN',
+    pin_status_on: 'PIN is on', pin_status_off: 'No PIN set',
+    setting_reset: 'Reset', reset_note: 'Accounts · entries · Note · PIN — everything is wiped',
+    reset_btn: 'Erase all data', reset_confirm: 'Sure? Tap again to erase', reset_done: 'All data erased',
+    pin_enter: 'Enter a 4-digit PIN', pin_confirm: 'Enter it again to confirm',
+    pin_mismatch: "PINs don't match — start over", pin_current: 'Enter the current PIN',
+    pin_saved: 'PIN saved', pin_removed: 'PIN removed',
+    lock_title: 'Enter PIN', lock_wrong: 'Wrong PIN', lock_forgot: 'Forgot PIN?',
+    forgot_confirm: 'Forgot your PIN? The only way back in is to erase all data. Erase?'
+  }
+};
+function t(k) { return (STR[lang] && STR[lang][k]) || STR.my[k] || k; }
+function applyLang() {
+  let list = document.querySelectorAll('[data-i18n]');
+  if (list && list.forEach) list.forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+  let phs = document.querySelectorAll('[data-i18n-ph]');
+  if (phs && phs.forEach) phs.forEach(function (el) { el.placeholder = t(el.dataset.i18nPh); });
+  if (document.documentElement) document.documentElement.lang = lang === 'en' ? 'en' : 'my';
+  renderCurrent();
+}
+function setLang(l) {
+  lang = (l === 'en') ? 'en' : 'my';
+  settings.lang = lang;
+  saveSettingsList();
+  applyLang();
+  renderSettings();
 }
 
 // ---------- navigation ----------
@@ -398,6 +650,8 @@ function showScreen(id) {
   if (id === '2dtotal') renderReport();
   if (id === '3dtotal') renderTd3Day();
   if (id === 'agents') renderAgentList();
+  if (id === 'note') renderNote();
+  if (id === 'setting') renderSettings();
   window.scrollTo(0, 0);
 }
 function goBack() {
@@ -410,6 +664,8 @@ function goBack() {
   if (prev === '2dtotal') renderReport();
   if (prev === '3dtotal') renderTd3Day();
   if (prev === 'agents') renderAgentList();
+  if (prev === 'note') renderNote();
+  if (prev === 'setting') renderSettings();
   window.scrollTo(0, 0);
 }
 
@@ -473,24 +729,24 @@ function renderEntryList() {
   document.getElementById('shiftEveningBtn').classList.toggle('active', currentShift === 'evening');
   let card = document.getElementById('entryAgentListCard');
   if (agents.length === 0) {
-    card.innerHTML = `<div class="empty-note">အကောင့်များ မထည့်ရသေးပါ။<br>"အကောင့်များ" စာမျက်နှာကနေ အရင်ထည့်ပါ။</div>`;
+    card.innerHTML = `<div class="empty-note">${t('report_empty')}</div>`;
     return;
   }
   card.innerHTML = sortedAgents().map(a => {
     let saved = '';
     if (entryMode === '2d') {
       let ex = entries.find(e => e.date === date && e.shift === currentShift && e.agentId === a.id);
-      if (ex) saved = `ထိုးငွေ ${ex.bet.toLocaleString()} · ပေါက် ${ex.payout.toLocaleString()}`;
+      if (ex) saved = t('echo_bet') + ex.bet.toLocaleString() + t('echo_hit') + ex.payout.toLocaleString();
     } else {
       let ex = td3Entries.find(e => e.date === date && e.agentId === a.id);
-      if (ex) saved = `ထိုးငွေ ${ex.bet.toLocaleString()} · ပေါက် ${ex.payout.toLocaleString()} · တွဒ် ${ex.tote.toLocaleString()}`;
+      if (ex) saved = t('echo_bet') + ex.bet.toLocaleString() + t('echo_hit') + ex.payout.toLocaleString() + t('echo_tote') + ex.tote.toLocaleString();
     }
-    let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
+    let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
     let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
     return `<div class="agent-row" onclick="openAgentEntry('${a.id}')">
       <div>
         <div class="agent-name">${a.name} <span class="tag ${tagClass}">${typeLabel}</span></div>
-        <div class="saved">${saved || 'မရိုက်ရသေးပါ'}</div>
+        <div class="saved">${saved || t('not_entered')}</div>
       </div>
       <div class="chev">›</div>
     </div>`;
@@ -503,8 +759,8 @@ function openAgentEntry(id) {
   let a = agents.find(x => x.id === id);
   if (!a) return;
   let date = entryDateVal();
-  let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
-  document.getElementById('agentEntryTitle').textContent = (entryMode === '2d' ? '2D ရိုက်ရန်' : '3D ရိုက်ရန်') + ' · ' + date;
+  let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
+  document.getElementById('agentEntryTitle').textContent = (entryMode === '2d' ? t('entry_2d') : t('entry_3d')) + ' · ' + date;
   document.getElementById('agentEntryName').textContent = a.name;
   document.getElementById('agentEntryMeta').textContent = typeLabel;
   let is2d = entryMode === '2d';
@@ -533,13 +789,13 @@ function updateAeNet() {
     let bet = Number(document.getElementById('aeBet').value) || 0;
     let payout = Number(document.getElementById('aePayout').value) || 0;
     net = netFor(a, bet, payout);
-    echo = 'ထိုးငွေ ' + bet.toLocaleString() + ' · ပေါက် ' + payout.toLocaleString();
+    echo = t('echo_bet') + bet.toLocaleString() + t('echo_hit') + payout.toLocaleString();
   } else {
     let bet = Number(document.getElementById('aeBet3d').value) || 0;
     let payout = Number(document.getElementById('aePayout3d').value) || 0;
     let tote = Number(document.getElementById('aeTote3d').value) || 0;
     net = netFor3d(a, bet, payout, tote);
-    echo = 'ထိုးငွေ ' + bet.toLocaleString() + ' · ပေါက် ' + payout.toLocaleString() + ' · တွဒ် ' + tote.toLocaleString();
+    echo = t('echo_bet') + bet.toLocaleString() + t('echo_hit') + payout.toLocaleString() + t('echo_tote') + tote.toLocaleString();
   }
   document.getElementById('aeEcho').textContent = echo;
   el.textContent = (net > 0 ? '+' : '') + net.toLocaleString();
@@ -571,7 +827,7 @@ function saveAgentEntry() {
     }
     saveTd3EntriesList(td3Entries);
   }
-  toast('✅ သိမ်းပြီးပါပြီ');
+  toast(t('toast_saved'));
   goBack();
 }
 
@@ -618,12 +874,12 @@ function renderReport() {
     return sum;
   });
   let weekGrandTotal = dailyTotals.reduce((s, v) => s + v, 0);
-  let html = '<thead><tr><th>အမည်</th>';
+  let html = '<thead><tr><th>' + t('col_name') + '</th>';
   dayNames.forEach((day, i) => {
     let v = dailyTotals[i];
     html += `<th>${day}<br><span class="${cls(v)}" style="font-size:10.5px;">${sign(v)}${v.toLocaleString()}</span></th>`;
   });
-  html += `<th>Total<br><span class="${cls(weekGrandTotal)}" style="font-size:10.5px;">${sign(weekGrandTotal)}${weekGrandTotal.toLocaleString()}</span></th></tr></thead><tbody>`;
+  html += `<th>${t('total_col')}<br><span class="${cls(weekGrandTotal)}" style="font-size:10.5px;">${sign(weekGrandTotal)}${weekGrandTotal.toLocaleString()}</span></th></tr></thead><tbody>`;
   sortedAgents().forEach(a => {
     let rowNet = 0;
     let cells = dayDates.map(date => {
@@ -631,15 +887,42 @@ function renderReport() {
       let bet = dayEntries.reduce((s, e) => s + e.bet, 0);
       let payout = dayEntries.reduce((s, e) => s + e.payout, 0);
       rowNet += netFor(a, bet, payout);
-      if (bet === 0 && payout === 0) return `<td class="bp-cell tap-cell" onclick="showDayDetail('${a.id}', '${date}')">-</td>`;
-      return `<td class="bp-cell tap-cell" onclick="showDayDetail('${a.id}', '${date}')"><span class="bp-bet">${bet.toLocaleString()}</span><span class="bp-pay">${payout.toLocaleString()}</span></td>`;
+      let lp = `onpointerdown="lpStart(event, 'cell', '${a.id}', '${date}')" onpointermove="lpMove(event)" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false"`;
+      if (bet === 0 && payout === 0) return `<td class="bp-cell tap-cell" onclick="showDayDetail('${a.id}', '${date}')" ${lp}>-</td>`;
+      return `<td class="bp-cell tap-cell" onclick="showDayDetail('${a.id}', '${date}')" ${lp}><span class="bp-bet">${bet.toLocaleString()}</span><span class="bp-pay">${payout.toLocaleString()}</span></td>`;
     }).join('');
-    let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
+    let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
     let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
     html += `<tr><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td>${cells}<td class="${cls(rowNet)}">${sign(rowNet)}${rowNet.toLocaleString()}</td></tr>`;
   });
   html += '</tbody>';
   document.getElementById('repTable').innerHTML = html;
+}
+
+// ---------- LONG-PRESS (ဖိပြင် — hidden edit, no visible button) ----------
+// Long-press a 2D report cell to jump straight to editing that shift;
+// long-press a Note row to edit its balance / settled state.
+let lpTimer = 0;
+let lpStartX = 0, lpStartY = 0;
+function lpStart(e, kind, id, date) {
+  if (e && e.clientX !== undefined) { lpStartX = e.clientX; lpStartY = e.clientY; }
+  clearTimeout(lpTimer);
+  lpTimer = setTimeout(function () { lpFire(kind, id, date); }, 550);
+}
+function lpMove(e) {
+  if (!e || e.clientX === undefined) return;
+  if (Math.abs(e.clientX - lpStartX) > 12 || Math.abs(e.clientY - lpStartY) > 12) clearTimeout(lpTimer);
+}
+function lpEnd() { clearTimeout(lpTimer); }
+function lpFire(kind, id, date) {
+  if (kind === 'note') { openNoteEdit(id); return; }
+  if (kind === 'cell') { lpEditCell(id, date); return; }
+}
+function lpEditCell(agentId, date) {
+  // Direct to the entry form, skipping the detail modal:
+  // evening if it has data, else morning (or morning when empty).
+  let ev = entries.find(e => e.date === date && e.shift === 'evening' && e.agentId === agentId);
+  editShiftFromDetail(agentId, date, ev ? 'evening' : 'morning');
 }
 
 // ---------- 3D DRAW-DAY REPORT (1st + 16th only, one day at a time) ----------
@@ -669,15 +952,15 @@ function renderTd3Day() {
     if (!ex) return;
     let n = netFor3d(a, ex.bet, ex.payout, ex.tote);
     totBet += ex.bet; totPay += ex.payout; totTote += ex.tote; totNet += n;
-    let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
+    let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
     let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
     rows += `<tr onclick="editTd3FromDetail('${a.id}', '${date}')" style="cursor:pointer;"><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td><td class="bp-cell">${ex.bet.toLocaleString()}</td><td class="bp-cell">${ex.payout.toLocaleString()}</td><td class="bp-cell">${ex.tote.toLocaleString()}</td><td class="${cls(n)}">${sign(n)}${n.toLocaleString()}</td></tr>`;
   });
   if (hasAny) {
-    rows += `<tr><td class="name-cell">စုစုပေါင်း</td><td class="bp-cell"><b>${totBet.toLocaleString()}</b></td><td class="bp-cell"><b>${totPay.toLocaleString()}</b></td><td class="bp-cell"><b>${totTote.toLocaleString()}</b></td><td class="${cls(totNet)}"><b>${sign(totNet)}${totNet.toLocaleString()}</b></td></tr>`;
+    rows += `<tr><td class="name-cell">${t('grand_total')}</td><td class="bp-cell"><b>${totBet.toLocaleString()}</b></td><td class="bp-cell"><b>${totPay.toLocaleString()}</b></td><td class="bp-cell"><b>${totTote.toLocaleString()}</b></td><td class="${cls(totNet)}"><b>${sign(totNet)}${totNet.toLocaleString()}</b></td></tr>`;
   }
   document.getElementById('td3DayTable').innerHTML = hasAny
-    ? `<thead><tr><th>အမည်</th><th>ထိုးငွေ</th><th>ပေါက်</th><th>တွဒ်</th><th>အကျန်</th></tr></thead><tbody>${rows}</tbody>`
+    ? `<thead><tr><th>${t('col_name')}</th><th>${t('col_bet')}</th><th>${t('col_payout')}</th><th>${t('col_tote')}</th><th>${t('col_net')}</th></tr></thead><tbody>${rows}</tbody>`
     : '';
 }
 
@@ -685,16 +968,16 @@ function renderTd3Day() {
 function renderAgentList() {
   let card = document.getElementById('agentListCard');
   if (agents.length === 0) {
-    card.innerHTML = `<div class="empty-note">အကောင့်များ မထည့်ရသေးပါ။<br>＋ ခလုတ်နှိပ်ပြီး ထည့်ပါ။</div>`;
+    card.innerHTML = `<div class="empty-note">${t('agents_empty')}</div>`;
     return;
   }
   card.innerHTML = sortedAgents().map(a => {
-    let typeLabel = a.type === 'akan' ? 'အကန်' : 'ထိုးသား';
+    let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
     let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
     return `<div class="agent-item">
       <div>
         <div class="agent-name">${a.name} <span class="tag ${tagClass}">${typeLabel}</span></div>
-        <div class="agent-meta">ကော်: ${a.comm}% · အဆ: ${a.payoutRate} · 3D: ${a.comm3d || 0}% / ${a.rate3d || 0}</div>
+        <div class="agent-meta">${t('agent_meta')}${a.comm}${t('agent_meta_rate')}${a.payoutRate}${t('agent_meta_3d')}${a.comm3d || 0}${t('agent_meta_3d_sep')}${a.rate3d || 0}</div>
       </div>
       <div>
         <button class="icon-btn" onclick="openAgentModal('${a.id}')">✏️</button>
@@ -715,14 +998,14 @@ function fillPicker(id, current) {
   let cur = (current === '' || current === null || current === undefined) ? null : Number(current);
   let html = opts.map(v => `<option value="${v}">${v}</option>`).join('');
   if (cur !== null && !opts.includes(cur)) {
-    html += `<option value="${cur}">${cur} (လက်ရှိ)</option>`;
+    html += `<option value="${cur}">${cur} ${t('current_tag')}</option>`;
   }
   el.innerHTML = html;
 }
 function openAgentModal(id) {
   let a = id ? agents.find(x => x.id === id) : null;
   document.getElementById('agentEditId').value = a ? a.id : '';
-  document.getElementById('agentModalTitle').textContent = a ? 'အကောင့် ပြင်ဆင်ရန်' : 'အကောင့်အသစ် ထည့်ရန်';
+  document.getElementById('agentModalTitle').textContent = a ? t('modal_edit') : t('modal_new');
   document.getElementById('agentName').value = a ? a.name : '';
   fillPicker('agentComm', a ? a.comm : 15);
   fillPicker('agentPayoutRate', a ? a.payoutRate : 80);
@@ -741,7 +1024,7 @@ function closeAgentModal() {
 function saveAgent() {
   let id = document.getElementById('agentEditId').value;
   let name = document.getElementById('agentName').value.trim();
-  if (!name) { alert('အမည် ထည့်ပါ'); return; }
+  if (!name) { alert(t('alert_name')); return; }
   let data = {
     id: id || Date.now().toString(),
     name,
@@ -758,12 +1041,12 @@ function saveAgent() {
   saveAgentsList(agents);
   closeAgentModal();
   renderAgentList();
-  toast('✅ သိမ်းပြီးပါပြီ');
+  toast(t('toast_saved'));
 }
 function deleteAgent(id) {
   let a = agents.find(x => x.id === id);
   if (!a) return;
-  if (!confirm(a.name + ' ကို ဖျက်မှာလား? (သူ့စာရင်းတွေလည်း ပျက်မယ်)')) return;
+  if (!confirm(a.name + t('confirm_delete'))) return;
   agents = agents.filter(x => x.id !== id);
   entries = entries.filter(e => e.agentId !== id);
   td3Entries = td3Entries.filter(e => e.agentId !== id);
@@ -771,7 +1054,7 @@ function deleteAgent(id) {
   saveEntriesList(entries);
   saveTd3EntriesList(td3Entries);
   renderAgentList();
-  toast('🗑️ ဖျက်ပြီးပါပြီ');
+  toast(t('toast_deleted'));
 }
 
 // ---------- DEMO DATA ----------
@@ -791,15 +1074,15 @@ function showDayDetail(agentId, date) {
   let payout = (m ? m.payout : 0) + (ev ? ev.payout : 0);
   let net = netFor(a, bet, payout);
   let row = (label, ex, shift) => {
-    let v = ex ? ('ထိုးငွေ <b>' + ex.bet.toLocaleString() + '</b> · ပေါက် <b>' + ex.payout.toLocaleString() + '</b>') : '<span style="color:#5b6577;">မရိုက်ရသေးပါ — နှိပ်ပြီး ရိုက်ပါ ›</span>';
+    let v = ex ? (t('echo_bet') + '<b>' + ex.bet.toLocaleString() + '</b>' + t('echo_hit') + '<b>' + ex.payout.toLocaleString() + '</b>') : '<span style="color:#5b6577;">' + t('detail_not_entered') + '</span>';
     return `<div class="detail-row" onclick="editShiftFromDetail('${agentId}', '${date}', '${shift}')">
       <div class="d-label">${label}</div><div class="d-val">${v}</div></div>`;
   };
   document.getElementById('detailTitle').textContent = a.name + ' — ' + dayLabel(date);
   document.getElementById('detailBody').innerHTML =
-    row('🌅 မနက်', m, 'morning') + row('🌙 ည', ev, 'evening') +
-    `<div class="detail-total"><span>စုစုပေါင်း</span><span>ထိုးငွေ ${bet.toLocaleString()} · ပေါက် ${payout.toLocaleString()}</span></div>` +
-    `<div class="detail-total"><span>အချုပ် (Net)</span><span class="${cls(net)}">${sign(net)}${net.toLocaleString()}</span></div>`;
+    row(t('detail_morning'), m, 'morning') + row(t('detail_evening'), ev, 'evening') +
+    `<div class="detail-total"><span>${t('detail_total')}</span><span>${t('echo_bet')}${bet.toLocaleString()}${t('echo_hit')}${payout.toLocaleString()}</span></div>` +
+    `<div class="detail-total"><span>${t('net_label')}</span><span class="${cls(net)}">${sign(net)}${net.toLocaleString()}</span></div>`;
   document.getElementById('detailModalBg').classList.add('show');
 }
 function closeDetailModal() {
@@ -819,10 +1102,114 @@ function editTd3FromDetail(agentId, date) {
   openAgentEntry(agentId);
 }
 
+// ---------- NOTE (settlement sheet: per-agent totals + balance) ----------
+// Totals are AUTO-computed from the ledger (all-time nets) by noteTotalsFor.
+// If Po picks hand-typed totals instead, this one function returns
+// note.manual[a.id] and the edit modal's 2D/3D cells become editable.
+function noteTotalsFor(a) {
+  let t2 = 0, t3 = 0;
+  entries.forEach(e => { if (e.agentId === a.id) t2 += netFor(a, e.bet, e.payout); });
+  td3Entries.forEach(e => { if (e.agentId === a.id) t3 += netFor3d(a, e.bet, e.payout, e.tote); });
+  return { d2: t2, d3: t3, total: t2 + t3 };
+}
+function noteBalance(a) {
+  let v = note.balances[a.id];
+  return (v === undefined || v === null) ? null : Number(v);
+}
+function renderNote() {
+  let emptyEl = document.getElementById('noteEmpty');
+  if (agents.length === 0) {
+    emptyEl.style.display = 'block';
+    document.getElementById('noteTable').innerHTML = '';
+    return;
+  }
+  emptyEl.style.display = 'none';
+  let g2 = 0, g3 = 0, gT = 0, gB = 0, hasBal = false;
+  let rows = '';
+  sortedAgents().forEach(a => {
+    let nt = noteTotalsFor(a);
+    let bal = noteBalance(a);
+    let settled = !!note.settled[a.id];
+    g2 += nt.d2; g3 += nt.d3; gT += nt.total;
+    if (bal !== null) { gB += bal; hasBal = true; }
+    let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
+    let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
+    let lp = `onpointerdown="lpStart(event, 'note', '${a.id}')" onpointermove="lpMove(event)" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false"`;
+    rows += `<tr class="note-row${settled ? ' note-settled' : ''}" ${lp}><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td><td class="${cls(nt.d2)}">${sign(nt.d2)}${nt.d2.toLocaleString()}</td><td class="${cls(nt.d3)}">${sign(nt.d3)}${nt.d3.toLocaleString()}</td><td class="${cls(nt.total)}">${sign(nt.total)}${nt.total.toLocaleString()}</td><td>${bal === null ? '-' : bal.toLocaleString()}</td></tr>`;
+  });
+  rows += `<tr><td class="name-cell">${t('grand_total')}</td><td class="${cls(g2)}"><b>${sign(g2)}${g2.toLocaleString()}</b></td><td class="${cls(g3)}"><b>${sign(g3)}${g3.toLocaleString()}</b></td><td class="${cls(gT)}"><b>${sign(gT)}${gT.toLocaleString()}</b></td><td><b>${hasBal ? gB.toLocaleString() : '-'}</b></td></tr>`;
+  document.getElementById('noteTable').innerHTML =
+    `<thead><tr><th>${t('col_name')}</th><th>2D</th><th>3D</th><th>${t('total_col')}</th><th>${t('col_balance')}</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+// ---------- NOTE EDIT (long-press a row) ----------
+let noteEditAgentId = null;
+let noteEditSettled = false;
+function openNoteEdit(agentId) {
+  let a = agents.find(x => x.id === agentId);
+  if (!a) return;
+  noteEditAgentId = agentId;
+  noteEditSettled = !!note.settled[agentId];
+  let nt = noteTotalsFor(a);
+  document.getElementById('noteModalTitle').textContent = a.name + t('note_edit_suffix');
+  document.getElementById('noteModalTotals').textContent =
+    '2D ' + (nt.d2 > 0 ? '+' : '') + nt.d2.toLocaleString() +
+    ' · 3D ' + (nt.d3 > 0 ? '+' : '') + nt.d3.toLocaleString() +
+    ' · ' + t('total_col') + ' ' + (nt.total > 0 ? '+' : '') + nt.total.toLocaleString();
+  let bal = noteBalance(a);
+  noteBalSetReels(bal === null ? 0 : bal);
+  paintNoteSettledBtn();
+  document.getElementById('noteModalBg').classList.add('show');
+}
+function paintNoteSettledBtn() {
+  let b = document.getElementById('noteSettledBtn');
+  b.textContent = noteEditSettled ? '✓ ' + t('note_settled') : t('note_unsettled');
+  b.className = 'btn btn-block ' + (noteEditSettled ? 'btn-gold' : 'btn-outline');
+}
+function toggleNoteSettled() {
+  noteEditSettled = !noteEditSettled;
+  paintNoteSettledBtn();
+}
+function closeNoteModal() {
+  noteEditAgentId = null;
+  document.getElementById('noteModalBg').classList.remove('show');
+}
+function noteBalSetReels(v) {
+  document.getElementById('noteBal').value = v;
+  let strips = reelEls['notebal'] || [];
+  let n = strips.length;
+  for (let i = 0; i < n; i++) {
+    let place = Math.pow(10, n - 1 - i);
+    setReelDigit(strips[i], Math.floor(v / place) % 10);
+  }
+  paintReels('notebal');
+  updateNoteBalEcho();
+}
+function updateNoteBalEcho() {
+  let v = reelsValue('notebal');
+  document.getElementById('noteBal').value = v;
+  document.getElementById('noteBalEcho').textContent = t('col_balance') + ' ' + v.toLocaleString();
+}
+function syncNoteBalFromReels() {
+  paintReels('notebal');
+  updateNoteBalEcho();
+}
+function saveNoteEdit() {
+  if (!noteEditAgentId) return;
+  let v = reelsValue('notebal');
+  note.balances[noteEditAgentId] = v;
+  if (noteEditSettled) note.settled[noteEditAgentId] = true;
+  else delete note.settled[noteEditAgentId];
+  saveNoteList();
+  closeNoteModal();
+  renderNote();
+  toast(t('toast_saved'));
+}
+
 // ---------- JACKPOT REELS (slot-machine digit entry, no keyboard) ----------
 const REEL_H = 40;
-const REEL_COUNT = { bet: 8, payout: 8, tote: 8 };
-const REEL_FIELDS = ['bet', 'payout', 'tote'];
+const REEL_COUNT = { bet: 8, payout: 8, tote: 8, notebal: 8 };
+const REEL_FIELDS = ['bet', 'payout', 'tote', 'notebal'];
 const reelEls = {};
 function buildReels() {
   REEL_FIELDS.forEach(f => {
@@ -916,6 +1303,7 @@ function onReelScroll(strip) {
   reelTimer = setTimeout(() => {
     strip.scrollTop = reelDigitAt(strip) * REEL_H;
     syncInputsFromReels();
+    if (noteEditAgentId) syncNoteBalFromReels();
   }, 120);
 }
 function onReelTap(strip, e) {
@@ -927,11 +1315,184 @@ function onReelTap(strip, e) {
   else d = Math.max(0, d - 1);
   setReelDigit(strip, d);
   syncInputsFromReels();
+  if (noteEditAgentId) syncNoteBalFromReels();
+}
+
+// ---------- SETTING (language / PIN / reset) ----------
+let resetArmed = false;
+function renderSettings() {
+  resetArmed = false;
+  document.getElementById('langMyBtn').classList.toggle('active', lang === 'my');
+  document.getElementById('langEnBtn').classList.toggle('active', lang === 'en');
+  document.getElementById('pinStatus').textContent = settings.pin ? t('pin_status_on') : t('pin_status_off');
+  document.getElementById('pinBtn').textContent = settings.pin ? t('pin_change') : t('pin_set');
+  document.getElementById('resetBtn').textContent = t('reset_btn');
+}
+function confirmReset() {
+  if (!resetArmed) {
+    resetArmed = true;
+    document.getElementById('resetBtn').textContent = t('reset_confirm');
+    return;
+  }
+  resetArmed = false;
+  wipeAllData();
+}
+function wipeAllData() {
+  agents = []; entries = []; td3Entries = [];
+  note = { balances: {}, settled: {} };
+  settings.pin = null;
+  locked = false;
+  let ls = document.getElementById('lockScreen');
+  if (ls && ls.classList) ls.classList.remove('show');
+  saveAgentsList(); saveEntriesList(); saveTd3EntriesList(); saveNoteList(); saveSettingsList();
+  document.getElementById('resetBtn').textContent = t('reset_btn');
+  renderCurrent();
+  toast(t('reset_done'));
+}
+
+// ---------- PIN (4-digit app lock) ----------
+let pinFlow = 'unlock';
+let pinFirst = '';
+let pinEntry = '';
+let locked = false;
+function buildPinPad(hostId, target) {
+  let host = document.getElementById(hostId);
+  if (!host) return;
+  host.innerHTML = '';
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].forEach(function (d) {
+    let b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = d;
+    b.addEventListener('click', function () { pinKey(d, target); });
+    host.appendChild(b);
+  });
+}
+function pinDotsEl(target) { return document.getElementById(target === 'lock' ? 'lockDots' : 'pinDots'); }
+function paintDots(target) {
+  let dots = pinDotsEl(target);
+  if (!dots || !dots.children) return;
+  for (let i = 0; i < dots.children.length; i++) {
+    if (dots.children[i].classList) dots.children[i].classList.toggle('on', i < pinEntry.length);
+  }
+}
+function pinErrEl(target) { return document.getElementById(target === 'lock' ? 'lockErr' : 'pinErr'); }
+function pinKey(d, target) {
+  if (d === 'C') pinEntry = '';
+  else if (d === '⌫') pinEntry = pinEntry.slice(0, -1);
+  else if (pinEntry.length < 4) pinEntry += d;
+  paintDots(target);
+  if (pinEntry.length === 4) pinSubmit(target);
+}
+function pinSubmit(target) {
+  let errEl = pinErrEl(target);
+  let fail = function (msg) { if (errEl) errEl.textContent = msg; pinEntry = ''; paintDots(target); };
+  if (pinFlow === 'unlock') {
+    if (pinEntry === settings.pin) {
+      locked = false;
+      let ls = document.getElementById('lockScreen');
+      if (ls && ls.classList) ls.classList.remove('show');
+      pinEntry = '';
+      if (errEl) errEl.textContent = '';
+    } else fail(t('lock_wrong'));
+    return;
+  }
+  if (pinFlow === 'set') {
+    pinFirst = pinEntry;
+    pinFlow = 'set2';
+    pinEntry = '';
+    let sub = document.getElementById('pinModalSub');
+    if (sub) sub.textContent = t('pin_confirm');
+    if (errEl) errEl.textContent = '';
+    paintDots(target);
+    return;
+  }
+  if (pinFlow === 'set2') {
+    if (pinEntry === pinFirst) {
+      settings.pin = pinEntry;
+      saveSettingsList();
+      closePinModal();
+      toast(t('pin_saved'));
+      renderSettings();
+    } else {
+      pinFlow = 'set';
+      let sub = document.getElementById('pinModalSub');
+      if (sub) sub.textContent = t('pin_enter');
+      fail(t('pin_mismatch'));
+    }
+    return;
+  }
+  if (pinFlow === 'change' || pinFlow === 'remove') {
+    if (pinEntry === settings.pin) {
+      if (pinFlow === 'remove') {
+        settings.pin = null;
+        saveSettingsList();
+        closePinModal();
+        toast(t('pin_removed'));
+        renderSettings();
+      } else {
+        pinFlow = 'set';
+        pinEntry = '';
+        let sub = document.getElementById('pinModalSub');
+        if (sub) sub.textContent = t('pin_enter');
+        if (errEl) errEl.textContent = '';
+        paintDots(target);
+      }
+    } else fail(t('lock_wrong'));
+    return;
+  }
+}
+function openPinModal() {
+  pinFirst = '';
+  pinEntry = '';
+  let errEl = document.getElementById('pinErr');
+  if (errEl) errEl.textContent = '';
+  let has = !!settings.pin;
+  pinFlow = has ? 'change' : 'set';
+  let title = document.getElementById('pinModalTitle');
+  if (title) title.textContent = has ? t('pin_change') : t('pin_set');
+  let sub = document.getElementById('pinModalSub');
+  if (sub) sub.textContent = has ? t('pin_current') : t('pin_enter');
+  let rb = document.getElementById('pinRemoveBtn');
+  if (rb) rb.style.display = has ? 'block' : 'none';
+  paintDots('modal');
+  document.getElementById('pinModalBg').classList.add('show');
+}
+function pinRemoveStart() {
+  pinFlow = 'remove';
+  pinEntry = '';
+  let sub = document.getElementById('pinModalSub');
+  if (sub) sub.textContent = t('pin_current');
+  let errEl = document.getElementById('pinErr');
+  if (errEl) errEl.textContent = '';
+  paintDots('modal');
+}
+function closePinModal() {
+  pinEntry = '';
+  document.getElementById('pinModalBg').classList.remove('show');
+}
+function checkLock() {
+  if (settings.pin) {
+    locked = true;
+    let ls = document.getElementById('lockScreen');
+    if (ls && ls.classList) ls.classList.add('show');
+    pinEntry = '';
+    paintDots('lock');
+  } else {
+    locked = false;
+    let ls = document.getElementById('lockScreen');
+    if (ls && ls.classList) ls.classList.remove('show');
+  }
+}
+function forgotPin() {
+  if (!confirm(t('forgot_confirm'))) return;
+  wipeAllData();
 }
 
 // ---------- INIT ----------
 (function init() {
   buildReels();
+  buildPinPad('pinPad', 'modal');
+  buildPinPad('lockPad', 'lock');
   document.getElementById('entryDate').value = todayStr();
   document.getElementById('entryDate').addEventListener('change', renderEntryList);
   document.getElementById('td3Date').value = nextDrawDay();
@@ -941,6 +1502,8 @@ function onReelTap(strip, e) {
   });
   setShift(currentShift);
   setEntryMode('2d');
+  applyLang();
+  checkLock();
 })();
 
 // ---------- service worker ----------
