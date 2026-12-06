@@ -114,9 +114,23 @@
   td.tap-cell { cursor: pointer; }
   td.tap-cell:active { background: #1a2230; }
   #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #34d399; color: #06281c; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; z-index: 200; display: none; }
+  /* ---------- license gate (v1.1 — key gate, Pho Dec 6: same ECDSA scheme as 2D/3D Offline + Football Ledger) ---------- */
+  #gate { display: flex; position: fixed; inset: 0; background: #0a0e14; z-index: 400; align-items: flex-start; justify-content: center; padding: 48px 20px; overflow-y: auto; }
+  .gate-card { width: 100%; max-width: 420px; text-align: center; }
+  .gate-card h2 { font-size: 18px; color: #f0b429; margin: 12px 0 4px; }
+  .gate-card h2 .g { color: #e8eaed; }
+  .gate-sub { font-size: 13px; color: #8b94a3; margin-bottom: 8px; }
+  .gate-lab { font-size: 12px; color: #8b94a3; text-align: left; margin: 14px 0 4px; }
+  .gate-id { background: #0a0e14; border: 1px solid #2a3341; border-radius: 6px; padding: 10px; font-size: 14px; font-weight: 700; color: #e8eaed; word-break: break-all; }
+  .gate-err { color: #f87171; font-size: 13px; text-align: center; margin-top: 10px; min-height: 18px; }
+  .gate-card .inp { margin-top: 10px; }
+  .gate-card .btn { width: 100%; margin-top: 10px; }
 </style>
 </head>
 <body>
+
+<!-- license gate (key first, then the app's own PIN) — covers the screen from first paint -->
+<div id="gate"><div class="gate-card"><h2>📒 စာရင်းချုပ် <span class="g">LEDGER</span></h2><div class="gate-sub">စစ်နေတယ်…</div></div></div>
 
 <header>
   <h1>📒 <span data-i18n="app_title">စာရင်းချုပ် Ledger</span></h1>
@@ -1541,6 +1555,140 @@ if('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(()=>{});
   });
 }
+</script>
+
+<script>
+/* Ledger (စာရင်းချုပ်) — device-bound license gate.
+   Same scheme as 2D/3D Offline + Football Ledger (Pho Nov 3 / Dec 3): one phone + one app = one license.
+   Key = "deviceId|ledger|expiry.sig" where expiry is YYYYMMDD (trial, 3 days fixed from issue date)
+   or NEVER (paid, no expiry). Signature = ECDSA P-256 over the UTF-8 payload, base64url.
+   Public key is the SAME as the Football Ledger gate — Pho's existing Keygen (same private key)
+   issues the keys. A 2D/3D/Football-Ledger key can never open this app and vice versa
+   (app marker in the signed payload). A stored license always governs; expiry never
+   wipes data or PIN — it only shows the key-entry screen again. The app's own PIN
+   (App Lock, settings.pin) is untouched and runs after the key gate.
+   Device ID: ANDROID_ID from a Java DeviceBridge if present, else a persisted
+   install ID (offlg-…) in localStorage. NOTE: a pure-web install ID lives in
+   localStorage, so uninstalling / clearing site data loses it and Pho must issue
+   a new key — same honest limit as the Football Ledger web version. */
+(function () {
+  var PUB = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAECmHe8rKGM3xv4VCKtrg1CyNkeCl0rZfWSbZDX9R1LgslGQqbWxEq10N8UaZI6meL3CXqrq78dgXN4+vqMZux6w==';
+  var APP = 'ledger';
+  var K = { id: 'offlg_install_id', lic: 'offlg_license' };
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function installId() {
+    var id = ls(K.id);
+    if (!id) {
+      id = 'offlg-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      set(K.id, id);
+    }
+    return id;
+  }
+  function deviceId() {
+    try {
+      if (typeof window !== 'undefined' && window.DeviceBridge && typeof window.DeviceBridge.getDeviceId === 'function') {
+        var d = window.DeviceBridge.getDeviceId();
+        if (d) return String(d);
+      }
+    } catch (e) {}
+    return installId();
+  }
+  /* Padding-tolerant base64/base64url decoder (keygen may emit unpadded). */
+  function b64b(b64) {
+    var s = b64.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var b = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    return b;
+  }
+  function verifySig(payload, sigB64) {
+    return crypto.subtle.importKey('spki', b64b(PUB), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
+      .then(function (pk) {
+        return crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pk, b64b(sigB64), new TextEncoder().encode(payload));
+      })
+      .catch(function () { return false; });
+  }
+  function todayYMD() {
+    var n = new Date();
+    return n.getFullYear() + String(n.getMonth() + 1).padStart(2, '0') + String(n.getDate()).padStart(2, '0');
+  }
+  /* Check a stored/entered license string "payload.sig".
+     Returns { ok:true } or { ok:false, reason:'expired'|'mismatch'|'bad'|'none' }. */
+  function checkLicense(stored) {
+    if (!stored) return Promise.resolve({ ok: false, reason: 'none' });
+    var dot = stored.lastIndexOf('.');
+    if (dot <= 0) return Promise.resolve({ ok: false, reason: 'bad' });
+    var payload = stored.slice(0, dot);
+    var sig = stored.slice(dot + 1);
+    var parts = payload.split('|');
+    if (parts.length !== 3) return Promise.resolve({ ok: false, reason: 'bad' });
+    if (parts[1] !== APP) return Promise.resolve({ ok: false, reason: 'mismatch' });
+    if (parts[0] !== deviceId()) return Promise.resolve({ ok: false, reason: 'mismatch' });
+    if (parts[2] !== 'NEVER') {
+      if (!/^\d{8}$/.test(parts[2])) return Promise.resolve({ ok: false, reason: 'bad' });
+      if (parts[2] < todayYMD()) return Promise.resolve({ ok: false, reason: 'expired' });
+    }
+    return verifySig(payload, sig).then(function (ok) {
+      return ok ? { ok: true } : { ok: false, reason: 'bad' };
+    });
+  }
+  function $(id) { return document.getElementById(id); }
+  function gate() { return $('gate'); }
+  function show(html) { var g = gate(); g.innerHTML = html; g.style.display = 'flex'; }
+  function hide() { gate().style.display = 'none'; }
+  function err() { return '<div class="gate-err" id="gateErr"></div>'; }
+  function setErr(t) { var e = $('gateErr'); if (e) e.textContent = t; }
+
+  function renderActivation(expired) {
+    var id = deviceId();
+    show('<div class="gate-card">' +
+      '<h2>📒 စာရင်းချုပ် <span class="g">LEDGER</span></h2><div class="gate-sub">' + (expired ? 'Key သက်တမ်းကုန်ပြီ — Key အသစ် ထည့်ပါ' : 'Activate လုပ်ပါ') + '</div>' +
+      '<div class="gate-lab">Device ID (ရောင်းသူ့ဆီ ပို့ပါ)</div>' +
+      '<div class="gate-id" id="gateId">' + id + '</div>' +
+      '<button class="btn btn-outline" id="gateCopy">ID ကူးမယ်</button>' +
+      '<input class="inp" id="gateKey" placeholder="License Key ထည့်ပါ" autocomplete="off">' +
+      '<button class="btn btn-gold" id="gateGo">Activate လုပ်မယ်</button>' + err() + '</div>');
+    $('gateCopy').addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(deviceId()).then(function () { setErr('ကူးပြီးပြီ'); });
+      }
+    });
+    $('gateGo').addEventListener('click', function () {
+      var key = $('gateKey').value || '';
+      if (!key.trim()) { setErr('License Key ထည့်ပါ'); return; }
+      if (!window.crypto || !window.crypto.subtle) { setErr('ဒီ WebView မှာ key စစ်လို့မရဘူး — Chrome/WebView update လုပ်ပါ'); return; }
+      setErr('စစ်နေတယ်…');
+      checkLicense(key.trim()).then(function (r) {
+        if (!r.ok) {
+          setErr(r.reason === 'expired' ? 'Key သက်တမ်းကုန်နေပြီ — အသစ် တောင်းပါ' : 'Key မှားနေတယ် — ရောင်းသူ့ကို ပြန်မေးပါ');
+          return;
+        }
+        set(K.lic, key.trim());
+        hide();
+      });
+    });
+  }
+
+  function boot() {
+    var lic = ls(K.lic);
+    if (lic) {
+      /* A stored license always governs: valid -> app (then its own PIN if set),
+         expired -> key screen, invalid -> key screen. It never falls back to
+         anything else, or an expired trial could silently regain access. */
+      checkLicense(lic).then(function (r) {
+        if (r.ok) hide();
+        else if (r.reason === 'expired') renderActivation(true);
+        else renderActivation(false);
+      });
+      return;
+    }
+    renderActivation(false);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
 </script>
 </body>
 </html>
