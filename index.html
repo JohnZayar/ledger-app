@@ -157,6 +157,11 @@
         <div class="hb-title" data-i18n="home_3d">3D ချုပ်</div>
         <div class="hb-sub" data-i18n="home_3d_sub">3D Total · 1 ရက် / 16 ရက်</div>
       </div>
+      <div class="home-btn" onclick="showScreen('1dtotal')">
+        <span class="hb-icon">⚽</span>
+        <div class="hb-title" data-i18n="home_1d">1D ချုပ်</div>
+        <div class="hb-sub" data-i18n="home_1d_sub">1D Total · ဘောပွဲ</div>
+      </div>
       <div class="home-btn" onclick="showScreen('agents')">
         <span class="hb-icon">👥</span>
         <div class="hb-title" data-i18n="home_agents">အကောင့်များ</div>
@@ -188,6 +193,7 @@
           <div class="shift-toggle">
             <button id="mode2dBtn" class="active" onclick="setEntryMode('2d')">2D</button>
             <button id="mode3dBtn" onclick="setEntryMode('3d')">3D</button>
+            <button id="mode1dBtn" onclick="setEntryMode('1d')">1D</button>
           </div>
         </div>
       </div>
@@ -226,6 +232,8 @@
         <input type="number" id="aeBet3d">
         <input type="number" id="aePayout3d">
         <input type="number" id="aeTote3d">
+        <input type="number" id="aeBet1d">
+        <input type="number" id="aePayout1d">
       </div>
       <div class="reel-field" id="reelFieldBet">
         <label data-i18n="bet_label">ထိုးငွေ (Bet)</label>
@@ -287,6 +295,23 @@
       <div class="rep-scroll">
         <table class="rep" id="td3DayTable"></table>
       </div>
+    </div>
+  </div>
+
+  <!-- 1D TOTAL (Football — 3-day cuts, Pho Dec 7: Tue–Thu + Fri–Sun, one slip per cut) -->
+  <div id="screen-1dtotal" class="screen">
+    <div class="screen-head">
+      <button class="back-btn" onclick="goBack()">‹ <span data-i18n="back_home">ပင်မ</span></button>
+      <h2 data-i18n="td1_title">1D ချုပ် — ဘောပွဲ</h2>
+    </div>
+    <div class="card card-tight">
+      <div class="weeknav">
+        <button class="btn btn-outline week-btn" onclick="changeTd1Week(-1)">◀</button>
+        <span id="td1WeekLabel"></span>
+        <button class="btn btn-outline week-btn" onclick="changeTd1Week(1)">▶</button>
+      </div>
+      <div id="td1Midweek"></div>
+      <div id="td1Weekend"></div>
     </div>
   </div>
 
@@ -471,7 +496,7 @@
 <script>
 // ---------- storage (widget bridge — the only durable state here) ----------
 // ---------- storage (localStorage on the phone — same keys as the original app) ----------
-const LS_KEYS = { agents: 'ledger_agents', entries: 'ledger_entries', td3Entries: 'ledger_td3_entries', note: 'ledger_note', settings: 'ledger_settings' };
+const LS_KEYS = { agents: 'ledger_agents', entries: 'ledger_entries', td3Entries: 'ledger_td3_entries', td1Entries: 'ledger_td1_entries', note: 'ledger_note', settings: 'ledger_settings' };
 function lsLoad(key) {
   try { let v = localStorage.getItem(key); return v ? JSON.parse(v) : []; } catch (e) { return []; }
 }
@@ -484,6 +509,7 @@ function lsSave(key, val) {
 let agents = [];
 let entries = [];
 let td3Entries = [];
+let td1Entries = [];
 let note = { balances: {}, settled: {} };
 let settings = { lang: 'my', pin: null };
 let lang = 'my';
@@ -501,6 +527,7 @@ function applyState(s) {
   agents = Array.isArray(s.agents) ? s.agents : [];
   entries = Array.isArray(s.entries) ? s.entries : [];
   td3Entries = Array.isArray(s.td3Entries) ? s.td3Entries : [];
+  td1Entries = Array.isArray(s.td1Entries) ? s.td1Entries : [];
   note = (s.note && typeof s.note === 'object') ? s.note : { balances: {}, settled: {} };
   if (!note.balances) note.balances = {};
   if (!note.settled) note.settled = {};
@@ -512,6 +539,7 @@ function renderCurrent() {
   if (currentScreen === 'entry') renderEntryList();
   else if (currentScreen === '2dtotal') renderReport();
   else if (currentScreen === '3dtotal') renderTd3Day();
+  else if (currentScreen === '1dtotal') renderTd1();
   else if (currentScreen === 'agents') renderAgentList();
   else if (currentScreen === 'note') renderNote();
   else if (currentScreen === 'setting') renderSettings();
@@ -520,6 +548,7 @@ applyState({
   agents: lsLoad(LS_KEYS.agents),
   entries: lsLoad(LS_KEYS.entries),
   td3Entries: lsLoad(LS_KEYS.td3Entries),
+  td1Entries: lsLoad(LS_KEYS.td1Entries),
   note: lsLoadObj(LS_KEYS.note, { balances: {}, settled: {} }),
   settings: lsLoadObj(LS_KEYS.settings, { lang: 'my', pin: null })
 });
@@ -527,12 +556,14 @@ function persist() {
   lsSave(LS_KEYS.agents, agents);
   lsSave(LS_KEYS.entries, entries);
   lsSave(LS_KEYS.td3Entries, td3Entries);
+  lsSave(LS_KEYS.td1Entries, td1Entries);
   lsSave(LS_KEYS.note, note);
   lsSave(LS_KEYS.settings, settings);
 }
 function saveAgentsList() { persist(); }
 function saveEntriesList() { persist(); }
 function saveTd3EntriesList() { persist(); }
+function saveTd1EntriesList() { persist(); }
 function saveNoteList() { persist(); }
 function saveSettingsList() { persist(); }
 
@@ -550,6 +581,7 @@ const STR = {
     home_entry: 'စာရင်းသွင်း', home_entry_sub: 'ထိုးငွေ · ပေါက်ငွေ ရိုက်ရန်',
     home_2d: '2D ချုပ်', home_2d_sub: '2D Total · အပတ်ချုပ်',
     home_3d: '3D ချုပ်', home_3d_sub: '3D Total · 1 ရက် / 16 ရက်',
+    home_1d: '1D ချုပ်', home_1d_sub: '1D Total · ဘောပွဲ',
     home_agents: 'အကောင့်များ', home_agents_sub: 'Accounts · ထိုးသား / အကန်',
     home_note: 'Note', home_note_sub: 'စုစုပေါင်း · လက်ကျန်',
     home_setting: 'Setting', home_setting_sub: 'Reset · ဘာသာ · ပက်ဝက်',
@@ -559,11 +591,13 @@ const STR = {
     bet_label: 'ထိုးငွေ (Bet)', payout_label: 'ပေါက်ငွေ (Hit Amt)', tote_label: 'တွဒ်',
     reel_hint: 'ဂဏန်းကို အပေါ်/အောက် ပွတ်ဆွဲပါ · အပေါ်နှိပ်ရင် +1 · အောက်နှိပ်ရင် −1',
     net_label: 'အချုပ် (Net)', save_btn: '💾 သိမ်းမည်',
-    entry_2d: '2D ရိုက်ရန်', entry_3d: '3D ရိုက်ရန်',
+    entry_2d: '2D ရိုက်ရန်', entry_3d: '3D ရိုက်ရန်', entry_1d: '1D ရိုက်ရန်',
     report_title: '2D ချုပ် — အပတ်ချုပ်', report_empty: 'အကောင့်များ မရှိသေးပါ။ အကောင့်များ စာမျက်နှာကနေ အရင်ထည့်ပါ။',
     agents_empty: 'အကောင့်များ မထည့်ရသေးပါ။ ＋ ခလုတ်နှိပ်ပြီး ထည့်ပါ။',
     td3_title: '3D ချုပ်', td3_label: 'ထွက်တဲ့ ရက် ရွေးပါ (၁ လမှာ ၁ ရက် နဲ့ ၁၆ ရက် ၂ ခါပဲ)',
     td3_day1: '1 ရက်', td3_day16: '16 ရက်', td3_empty: 'ဒီရက်မှာ စာရင်း မရှိသေးပါ။',
+    td1_title: '1D ချုပ် — ဘောပွဲ', td1_empty: 'ဒီဖြတ်မှာ စာရင်း မရှိသေးပါ။',
+    td1_midweek: 'အင်္ဂါ – ကြာသပတေး', td1_weekend: 'သောကြာ – တနင်္ဂနွေ',
     agents_title: 'အကောင့်များ',
     name_label: 'အမည်', name_ph: 'ဥပမာ - 11',
     comm_label: 'ကော်မရှင် %', rate_label: 'အဆ (ပေါက်ဆ)', type_label2: 'အမျိုးအစား',
@@ -598,6 +632,7 @@ const STR = {
     home_entry: 'Entry', home_entry_sub: 'Enter bet · payout',
     home_2d: '2D Total', home_2d_sub: 'Weekly total',
     home_3d: '3D Total', home_3d_sub: 'Draw days 1st / 16th',
+    home_1d: '1D Total', home_1d_sub: 'Football total',
     home_agents: 'Accounts', home_agents_sub: 'Players / Dealer',
     home_note: 'Note', home_note_sub: 'Totals · Balances',
     home_setting: 'Setting', home_setting_sub: 'Reset · Language · PIN',
@@ -607,11 +642,13 @@ const STR = {
     bet_label: 'Bet', payout_label: 'Hit Amt', tote_label: 'Tote',
     reel_hint: 'Flick digits up/down · tap top +1 · bottom −1',
     net_label: 'Net', save_btn: '💾 Save',
-    entry_2d: 'Enter 2D', entry_3d: 'Enter 3D',
+    entry_2d: 'Enter 2D', entry_3d: 'Enter 3D', entry_1d: 'Enter 1D',
     report_title: '2D Total — Weekly', report_empty: 'No accounts yet. Add one from the Accounts screen first.',
     agents_empty: 'No accounts yet. Tap ＋ to add one.',
     td3_title: '3D Total', td3_label: 'Pick the draw day (1st and 16th, twice a month)',
     td3_day1: '1st', td3_day16: '16th', td3_empty: 'No entries on this day yet.',
+    td1_title: '1D Total — Football', td1_empty: 'No entries in this cut yet.',
+    td1_midweek: 'Tue – Thu', td1_weekend: 'Fri – Sun',
     agents_title: 'Accounts',
     name_label: 'Name', name_ph: 'e.g. 11',
     comm_label: 'Commission %', rate_label: 'Payout ×', type_label2: 'Type',
@@ -671,6 +708,7 @@ function showScreen(id) {
   if (id === 'entry') renderEntryList();
   if (id === '2dtotal') renderReport();
   if (id === '3dtotal') renderTd3Day();
+  if (id === '1dtotal') renderTd1();
   if (id === 'agents') renderAgentList();
   if (id === 'note') renderNote();
   if (id === 'setting') renderSettings();
@@ -685,6 +723,7 @@ function goBack() {
   if (prev === 'entry') renderEntryList();
   if (prev === '2dtotal') renderReport();
   if (prev === '3dtotal') renderTd3Day();
+  if (prev === '1dtotal') renderTd1();
   if (prev === 'agents') renderAgentList();
   if (prev === 'note') renderNote();
   if (prev === 'setting') renderSettings();
@@ -722,6 +761,15 @@ function netFor3d(agent, bet, payout, tote) {
   return agent.type === 'akan' ? -total : total;
 }
 
+// ---------- 1D (FOOTBALL) — money record only, Pho Dec 7 ----------
+// No commission, no payout rate, no settlement: a 1D record is just
+// bet (ထိုးငွေ) in and payout (ပေါက်ငွေ) out. Net = Pho's gain/loss:
+// player bet − payout; dealer (အကန်) is the exact flip, same as 2D/3D.
+function netFor1d(agent, bet, payout) {
+  let n = bet - payout;
+  return agent.type === 'akan' ? -n : n;
+}
+
 // ---------- ENTRY ----------
 let entryMode = '2d';
 let currentShift = new Date().getHours() < 12 ? 'morning' : 'evening';
@@ -731,6 +779,7 @@ function setEntryMode(m) {
   entryMode = m;
   document.getElementById('mode2dBtn').classList.toggle('active', m === '2d');
   document.getElementById('mode3dBtn').classList.toggle('active', m === '3d');
+  document.getElementById('mode1dBtn').classList.toggle('active', m === '1d');
   document.getElementById('entryShiftRow').style.display = m === '2d' ? 'flex' : 'none';
   renderEntryList();
 }
@@ -759,6 +808,9 @@ function renderEntryList() {
     if (entryMode === '2d') {
       let ex = entries.find(e => e.date === date && e.shift === currentShift && e.agentId === a.id);
       if (ex) saved = t('echo_bet') + ex.bet.toLocaleString() + t('echo_hit') + ex.payout.toLocaleString();
+    } else if (entryMode === '1d') {
+      let ex = td1Entries.find(e => e.date === date && e.agentId === a.id);
+      if (ex) saved = t('echo_bet') + ex.bet.toLocaleString() + t('echo_hit') + ex.payout.toLocaleString();
     } else {
       let ex = td3Entries.find(e => e.date === date && e.agentId === a.id);
       if (ex) saved = t('echo_bet') + ex.bet.toLocaleString() + t('echo_hit') + ex.payout.toLocaleString() + t('echo_tote') + ex.tote.toLocaleString();
@@ -782,15 +834,20 @@ function openAgentEntry(id) {
   if (!a) return;
   let date = entryDateVal();
   let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
-  document.getElementById('agentEntryTitle').textContent = (entryMode === '2d' ? t('entry_2d') : t('entry_3d')) + ' · ' + date;
+  document.getElementById('agentEntryTitle').textContent = (entryMode === '2d' ? t('entry_2d') : entryMode === '1d' ? t('entry_1d') : t('entry_3d')) + ' · ' + date;
   document.getElementById('agentEntryName').textContent = a.name;
   document.getElementById('agentEntryMeta').textContent = typeLabel;
   let is2d = entryMode === '2d';
-  document.getElementById('reelFieldTote').style.display = is2d ? 'none' : 'block';
+  let is1d = entryMode === '1d';
+  document.getElementById('reelFieldTote').style.display = entryMode === '3d' ? 'block' : 'none';
   if (is2d) {
     let ex = entries.find(e => e.date === date && e.shift === currentShift && e.agentId === id);
     document.getElementById('aeBet').value = ex ? ex.bet : '';
     document.getElementById('aePayout').value = ex ? ex.payout : '';
+  } else if (is1d) {
+    let ex = td1Entries.find(e => e.date === date && e.agentId === id);
+    document.getElementById('aeBet1d').value = ex ? ex.bet : '';
+    document.getElementById('aePayout1d').value = ex ? ex.payout : '';
   } else {
     let ex = td3Entries.find(e => e.date === date && e.agentId === id);
     document.getElementById('aeBet3d').value = ex ? ex.bet : '';
@@ -811,6 +868,11 @@ function updateAeNet() {
     let bet = Number(document.getElementById('aeBet').value) || 0;
     let payout = Number(document.getElementById('aePayout').value) || 0;
     net = netFor(a, bet, payout);
+    echo = t('echo_bet') + bet.toLocaleString() + t('echo_hit') + payout.toLocaleString();
+  } else if (entryMode === '1d') {
+    let bet = Number(document.getElementById('aeBet1d').value) || 0;
+    let payout = Number(document.getElementById('aePayout1d').value) || 0;
+    net = netFor1d(a, bet, payout);
     echo = t('echo_bet') + bet.toLocaleString() + t('echo_hit') + payout.toLocaleString();
   } else {
     let bet = Number(document.getElementById('aeBet3d').value) || 0;
@@ -837,6 +899,16 @@ function saveAgentEntry() {
       if (idx >= 0) entries[idx] = record; else entries.push(record);
     }
     saveEntriesList(entries);
+  } else if (entryMode === '1d') {
+    let bet = Number(document.getElementById('aeBet1d').value) || 0;
+    let payout = Number(document.getElementById('aePayout1d').value) || 0;
+    let idx = td1Entries.findIndex(e => e.date === date && e.agentId === a.id);
+    if (bet === 0 && payout === 0) { if (idx >= 0) td1Entries.splice(idx, 1); }
+    else {
+      let record = { date, agentId: a.id, bet, payout };
+      if (idx >= 0) td1Entries[idx] = record; else td1Entries.push(record);
+    }
+    saveTd1EntriesList(td1Entries);
   } else {
     let bet = Number(document.getElementById('aeBet3d').value) || 0;
     let payout = Number(document.getElementById('aePayout3d').value) || 0;
@@ -989,6 +1061,63 @@ function renderTd3Day() {
     : '';
 }
 
+// ---------- 1D TOTAL (Football — 3-day cuts, Pho Dec 7) ----------
+// Midweek cut Tue–Thu, weekend cut Fri–Sun, one summary slip per cut.
+// Monday is a rest day (usually no matches) — a rare Monday record joins
+// the FOLLOWING Tue–Thu cut of the same week, so it stays visible in its
+// own week instead of vanishing or landing in the previous week.
+let td1WeekOffset = 0;
+function td1CutDates(offsetWeeks) {
+  let monday = getMondayOfWeek(offsetWeeks);
+  let at = i => { let d = new Date(monday); d.setDate(d.getDate() + i); return fmtDate(d); };
+  return {
+    midweek: [at(0), at(1), at(2), at(3)], // Mon folds into Tue–Thu
+    weekend: [at(4), at(5), at(6)],         // Fri, Sat, Sun
+    midLabel: [at(1), at(3)],               // Tue .. Thu (nominal range)
+    endLabel: [at(4), at(6)]                // Fri .. Sun
+  };
+}
+function td1TotalsFor(a, dates) {
+  let bet = 0, payout = 0;
+  td1Entries.forEach(e => { if (e.agentId === a.id && dates.indexOf(e.date) >= 0) { bet += e.bet; payout += e.payout; } });
+  return { bet, payout, net: netFor1d(a, bet, payout) };
+}
+function changeTd1Week(delta) {
+  td1WeekOffset += delta;
+  renderTd1();
+}
+function renderTd1() {
+  let cuts = td1CutDates(td1WeekOffset);
+  let shortD = d => { let p = d.split('-'); return Number(p[1]) + '/' + Number(p[2]); };
+  let wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  let wdOf = ds => { let p = ds.split('-'); return wd[new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay()]; };
+  let monday = getMondayOfWeek(td1WeekOffset);
+  let sun = new Date(monday); sun.setDate(sun.getDate() + 6);
+  document.getElementById('td1WeekLabel').textContent = shortD(fmtDate(monday)) + ' ~ ' + shortD(fmtDate(sun));
+  let slip = (dates, labelDates, cutKey) => {
+    let range = wdOf(labelDates[0]) + ' ' + shortD(labelDates[0]) + ' ~ ' + wdOf(labelDates[1]) + ' ' + shortD(labelDates[1]);
+    let rows = '', totBet = 0, totPay = 0, totNet = 0, hasAny = false;
+    sortedAgents().forEach(a => {
+      let r = td1TotalsFor(a, dates);
+      if (r.bet === 0 && r.payout === 0) return;
+      hasAny = true;
+      totBet += r.bet; totPay += r.payout; totNet += r.net;
+      let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
+      let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
+      rows += `<tr><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td><td class="bp-cell">${r.bet.toLocaleString()}</td><td class="bp-cell">${r.payout.toLocaleString()}</td><td class="${cls(r.net)}">${sign(r.net)}${r.net.toLocaleString()}</td></tr>`;
+    });
+    if (hasAny) {
+      rows += `<tr><td class="name-cell">${t('grand_total')}</td><td class="bp-cell"><b>${totBet.toLocaleString()}</b></td><td class="bp-cell"><b>${totPay.toLocaleString()}</b></td><td class="${cls(totNet)}"><b>${sign(totNet)}${totNet.toLocaleString()}</b></td></tr>`;
+    }
+    return `<div style="font-size:13px; font-weight:700; color:#f0b429; margin:12px 0 6px;">${t(cutKey)} · ${range}</div>` +
+      (hasAny
+        ? `<div class="rep-scroll"><table class="rep"><thead><tr><th>${t('col_name')}</th><th>${t('col_bet')}</th><th>${t('col_payout')}</th><th>${t('col_net')}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        : `<div class="empty-note" style="padding:14px 10px;">${t('td1_empty')}</div>`);
+  };
+  document.getElementById('td1Midweek').innerHTML = slip(cuts.midweek, cuts.midLabel, 'td1_midweek');
+  document.getElementById('td1Weekend').innerHTML = slip(cuts.weekend, cuts.endLabel, 'td1_weekend');
+}
+
 // ---------- AGENTS ----------
 function renderAgentList() {
   let card = document.getElementById('agentListCard');
@@ -1075,9 +1204,11 @@ function deleteAgent(id) {
   agents = agents.filter(x => x.id !== id);
   entries = entries.filter(e => e.agentId !== id);
   td3Entries = td3Entries.filter(e => e.agentId !== id);
+  td1Entries = td1Entries.filter(e => e.agentId !== id);
   saveAgentsList(agents);
   saveEntriesList(entries);
   saveTd3EntriesList(td3Entries);
+  saveTd1EntriesList(td1Entries);
   renderAgentList();
   toast(t('toast_deleted'));
 }
@@ -1331,6 +1462,8 @@ function setReelDigit(strip, d) {
 function syncReelsFromInputs() {
   let map = entryMode === '2d'
     ? { bet: 'aeBet', payout: 'aePayout' }
+    : entryMode === '1d'
+    ? { bet: 'aeBet1d', payout: 'aePayout1d' }
     : { bet: 'aeBet3d', payout: 'aePayout3d', tote: 'aeTote3d' };
   Object.keys(map).forEach(f => {
     let val = Number(document.getElementById(map[f]).value) || 0;
@@ -1348,6 +1481,8 @@ function syncReelsFromInputs() {
 function syncInputsFromReels() {
   let map = entryMode === '2d'
     ? { bet: 'aeBet', payout: 'aePayout' }
+    : entryMode === '1d'
+    ? { bet: 'aeBet1d', payout: 'aePayout1d' }
     : { bet: 'aeBet3d', payout: 'aePayout3d', tote: 'aeTote3d' };
   Object.keys(map).forEach(f => {
     document.getElementById(map[f]).value = reelsValue(f);
@@ -1408,13 +1543,13 @@ function confirmReset() {
   wipeAllData();
 }
 function wipeAllData() {
-  agents = []; entries = []; td3Entries = [];
+  agents = []; entries = []; td3Entries = []; td1Entries = [];
   note = { balances: {}, settled: {} };
   settings.pin = null;
   locked = false;
   let ls = document.getElementById('lockScreen');
   if (ls && ls.classList) ls.classList.remove('show');
-  saveAgentsList(); saveEntriesList(); saveTd3EntriesList(); saveNoteList(); saveSettingsList();
+  saveAgentsList(); saveEntriesList(); saveTd3EntriesList(); saveTd1EntriesList(); saveNoteList(); saveSettingsList();
   document.getElementById('resetBtn').textContent = t('reset_btn');
   renderCurrent();
   toast(t('reset_done'));
@@ -1567,7 +1702,7 @@ function forgotPin() {
   document.getElementById('entryDate').addEventListener('change', renderEntryList);
   document.getElementById('td3Date').value = nextDrawDay();
   document.getElementById('td3Date').addEventListener('change', renderTd3Day);
-  ['aeBet', 'aePayout', 'aeBet3d', 'aePayout3d', 'aeTote3d'].forEach(id => {
+  ['aeBet', 'aePayout', 'aeBet3d', 'aePayout3d', 'aeTote3d', 'aeBet1d', 'aePayout1d'].forEach(id => {
     document.getElementById(id).addEventListener('input', updateAeNet);
   });
   setShift(currentShift);
