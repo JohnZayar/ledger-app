@@ -353,19 +353,30 @@
       <button class="back-btn" onclick="goBack()">‹ <span data-i18n="back_home">ပင်မ</span></button>
       <h2 data-i18n="note_title">Note — စုစုပေါင်း + လက်ကျန်</h2>
     </div>
+    <!-- Note tab selector (Pho Dec 7, v1.0.5): 2D/3D and 1D are NEVER
+         stacked one above the other — tap one and ONLY its record shows. -->
+    <div class="card" style="margin-bottom:10px;">
+      <div class="shift-toggle">
+        <button id="noteTab23Btn" class="active" onclick="setNoteTab('23')">2D/3D</button>
+        <button id="noteTab1dBtn" onclick="setNoteTab('1d')">1D</button>
+      </div>
+    </div>
+    <!-- Shared week navigation: one week at a time, whichever tab shows. -->
     <div class="card card-tight">
       <div class="weeknav">
         <button class="btn btn-outline week-btn" onclick="changeNoteWeek(-1)">◀</button>
         <span id="noteWeekLabel"></span>
         <button class="btn btn-outline week-btn" onclick="changeNoteWeek(1)">▶</button>
       </div>
+    </div>
+    <div class="card card-tight" id="note23Card">
       <div id="noteEmpty" class="empty-note" style="display:none;"><span data-i18n="note_empty">အကောင့်များ မရှိသေးပါ။</span></div>
       <div class="rep-scroll">
         <table class="rep" id="noteTable"></table>
       </div>
     </div>
     <!-- 1D NOTE SLIP — separate from 2D/3D (Pho Dec 7): never mixes. -->
-    <div class="card card-tight" style="margin-top:10px;">
+    <div class="card card-tight" id="noteTd1Card" style="margin-top:10px; display:none;">
       <div style="font-size:14px; font-weight:700; color:#f0b429; margin:2px 0 6px;" data-i18n="note_td1_title">1D — ဘောပွဲ</div>
       <div class="shift-toggle" style="margin:2px 0 4px;">
         <button id="noteTd1ViewCutBtn" class="active" onclick="setNoteTd1View('cut')" data-i18n="td1_view_cut">ဖြတ်</button>
@@ -538,6 +549,52 @@
   </div>
 </div>
 
+<!-- 1D Note-slip edit modal (long-press a 1D Note-slip row — Pho Dec 7,
+     v1.0.5): per-date amounts for the period + ငွေရှင်းပြီး for that week
+     + ဖျက် (removes the period's entries and clears the manual အကျန်).
+     NO Adj. row — the Note slip never reads the 1D Total Adj. -->
+<div class="modal-bg" id="noteTd1EditModalBg">
+  <div class="modal">
+    <h2 id="noteTd1EditTitle">1D</h2>
+    <div class="agent-meta" id="noteTd1EditSub" style="font-size:13px; color:#cbd3dd;"></div>
+    <div id="noteTd1EditRows"></div>
+    <div class="row" style="margin-top:14px;">
+      <button class="btn btn-block" id="noteTd1EditSettledBtn" onclick="toggleNoteTd1Settled()">ငွေရှင်းပြီး</button>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button class="btn btn-block" id="noteTd1EditDeleteBtn" onclick="deleteNoteTd1Edit()" data-i18n="td1_delete_btn">ဖျက်မည်</button>
+    </div>
+    <div class="actions">
+      <button class="btn btn-outline btn-block" onclick="closeNoteTd1EditModal()" data-i18n="cancel_btn">ပယ်ဖျက်</button>
+      <button class="btn btn-gold btn-block" onclick="saveNoteTd1Edit()" data-i18n="save_btn">💾 သိမ်းမည်</button>
+    </div>
+  </div>
+</div>
+
+<!-- 1D Note-slip balance modal (tap an အကျန် cell — Pho Dec 7, v1.0.5):
+     Pho types the remaining balance himself: + ရစရာကျန် (remaining
+     receivable) or − ပေးစရာကျန် (remaining payable). The app has no
+     such record — it is never derived from any 1D entry. -->
+<div class="modal-bg" id="td1NoteBalModalBg">
+  <div class="modal">
+    <h2 id="td1NoteBalTitle">အကျန်</h2>
+    <div class="agent-meta" id="td1NoteBalSub" style="font-size:13px; color:#cbd3dd;"></div>
+    <div class="reel-field">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <label data-i18n="note_td1_bal_hint" style="margin-bottom:0;">ရစရာကျန် (+) / ပေးစရာကျန် (−)</label>
+        <button class="btn btn-outline" id="td1NoteBalSignBtn" onclick="toggleTd1NoteBalSign()" style="padding:4px 16px; font-size:18px; font-weight:700; line-height:1;">+</button>
+      </div>
+      <input type="number" id="td1NoteBalInput" inputmode="numeric" style="width:100%; padding:10px; font-size:18px; text-align:right; background:#0f172a; color:#fff; border:1px solid #334155; border-radius:8px;" oninput="updateTd1NoteBalEcho()">
+    </div>
+    <div class="echo" id="td1NoteBalEcho"></div>
+    <div class="actions">
+      <button class="btn btn-outline btn-block" onclick="clearTd1NoteBal()" data-i18n="note_td1_bal_clear">ဖြုတ်မည်</button>
+      <button class="btn btn-outline btn-block" onclick="closeTd1NoteBalModal()" data-i18n="cancel_btn">ပယ်ဖျက်</button>
+      <button class="btn btn-gold btn-block" onclick="saveTd1NoteBal()" data-i18n="save_btn">💾 သိမ်းမည်</button>
+    </div>
+  </div>
+</div>
+
 <!-- PIN modal (set / change / remove) -->
 <div class="modal-bg" id="pinModalBg">
   <div class="modal" style="text-align:center;">
@@ -571,7 +628,7 @@
 <script>
 // ---------- storage (widget bridge — the only durable state here) ----------
 // ---------- storage (localStorage on the phone — same keys as the original app) ----------
-const LS_KEYS = { agents: 'ledger_agents', entries: 'ledger_entries', td3Entries: 'ledger_td3_entries', td1Entries: 'ledger_td1_entries', td1People: 'ledger_td1_people', td1Adj: 'ledger_td1_adj', note: 'ledger_note', settings: 'ledger_settings' };
+const LS_KEYS = { agents: 'ledger_agents', entries: 'ledger_entries', td3Entries: 'ledger_td3_entries', td1Entries: 'ledger_td1_entries', td1People: 'ledger_td1_people', td1Adj: 'ledger_td1_adj', td1NoteBal: 'ledger_td1_note_bal', td1NoteSettled: 'ledger_td1_note_settled', note: 'ledger_note', settings: 'ledger_settings' };
 function lsLoad(key) {
   try { let v = localStorage.getItem(key); return v ? JSON.parse(v) : []; } catch (e) { return []; }
 }
@@ -597,6 +654,18 @@ let td1People = [];
 // Per-cut (not per-week) so it is never counted twice when the week
 // view adds the two cuts together.
 let td1Adj = {};
+// 1D Note-slip MANUAL balance (Pho Dec 7, v1.0.5): Pho taps the အကျန်
+// cell and types it himself — + ရစရာကျန် (remaining receivable) or
+// − ပေးစရာကျန် (remaining payable). Per person, persists across weeks
+// (it is a remaining balance, not a weekly figure). The app has NO
+// such record — it is NEVER derived from any 1D entry and NEVER reads
+// the 1D Total Adj. (td1Adj). td1NoteBal[personId] = signed number.
+let td1NoteBal = {};
+// 1D Note-slip settled, per person PER WEEK (Pho Dec 7, v1.0.5): the
+// red line shows only on the week that was settled. SEPARATE store
+// from the 2D/3D note.settled — settling a 1D row never strikes a
+// 2D/3D row, and vice versa. td1NoteSettled[personId] = { monday: true }.
+let td1NoteSettled = {};
 let note = { balances: {}, settled: {} };
 let settings = { lang: 'my', pin: null };
 let lang = 'my';
@@ -625,6 +694,8 @@ function applyState(s) {
   td1Entries = Array.isArray(s.td1Entries) ? s.td1Entries : [];
   td1People = Array.isArray(s.td1People) ? s.td1People : [];
   td1Adj = (s.td1Adj && typeof s.td1Adj === 'object') ? s.td1Adj : {};
+  td1NoteBal = (s.td1NoteBal && typeof s.td1NoteBal === 'object') ? s.td1NoteBal : {};
+  td1NoteSettled = (s.td1NoteSettled && typeof s.td1NoteSettled === 'object') ? s.td1NoteSettled : {};
   note = (s.note && typeof s.note === 'object') ? s.note : { balances: {}, settled: {} };
   if (!note.balances) note.balances = {};
   if (!note.settled) note.settled = {};
@@ -654,6 +725,8 @@ applyState({
   td1Entries: lsLoad(LS_KEYS.td1Entries),
   td1People: lsLoad(LS_KEYS.td1People),
   td1Adj: lsLoadObj(LS_KEYS.td1Adj, {}),
+  td1NoteBal: lsLoadObj(LS_KEYS.td1NoteBal, {}),
+  td1NoteSettled: lsLoadObj(LS_KEYS.td1NoteSettled, {}),
   note: lsLoadObj(LS_KEYS.note, { balances: {}, settled: {} }),
   settings: lsLoadObj(LS_KEYS.settings, { lang: 'my', pin: null })
 });
@@ -664,6 +737,8 @@ function persist() {
   lsSave(LS_KEYS.td1Entries, td1Entries);
   lsSave(LS_KEYS.td1People, td1People);
   lsSave(LS_KEYS.td1Adj, td1Adj);
+  lsSave(LS_KEYS.td1NoteBal, td1NoteBal);
+  lsSave(LS_KEYS.td1NoteSettled, td1NoteSettled);
   lsSave(LS_KEYS.note, note);
   lsSave(LS_KEYS.settings, settings);
 }
@@ -673,6 +748,8 @@ function saveTd3EntriesList() { persist(); }
 function saveTd1EntriesList() { persist(); }
 function saveTd1PeopleList() { persist(); }
 function saveTd1AdjList() { persist(); }
+function saveTd1NoteBalList() { persist(); }
+function saveTd1NoteSettledList() { persist(); }
 function saveNoteList() { persist(); }
 function saveSettingsList() { persist(); }
 
@@ -733,6 +810,7 @@ const STR = {
     note_title: 'Note — စုစုပေါင်း + လက်ကျန်', note_empty: 'အကောင့်များ မရှိသေးပါ။',
     note_td1_title: '1D — ဘောပွဲ', col_receivable: 'ရရန်', note_td1_balance: 'အကျန်',
     note_td1_empty: 'ဒီအပတ်မှာ 1D စာရင်း မရှိသေးပါ။',
+    note_td1_bal_hint: 'ရစရာကျန် (+) / ပေးစရာကျန် (−)', note_td1_bal_clear: 'ဖြုတ်မည်',
     note_bal_label: 'အကျန်', note_settled: 'ငွေရှင်းပြီး', note_unsettled: 'မရှင်းသေးဘူး',
     note_edit_suffix: ' — ပြင်ဆင်ရန်',
     setting_title: 'Setting', setting_lang: 'ဘာသာစကား', setting_pin: 'ပက်ဝက် (App Lock)',
@@ -794,6 +872,7 @@ const STR = {
     note_title: 'Note — Totals + Balances', note_empty: 'No accounts yet.',
     note_td1_title: '1D — Football', col_receivable: 'Receivable', note_td1_balance: 'Balance',
     note_td1_empty: 'No 1D entries this week.',
+    note_td1_bal_hint: 'Remaining receivable (+) / payable (−)', note_td1_bal_clear: 'Clear',
     note_bal_label: 'Adjustment', note_settled: 'Settled', note_unsettled: 'Not settled',
     note_edit_suffix: ' — Edit',
     setting_title: 'Settings', setting_lang: 'Language', setting_pin: 'PIN (App Lock)',
@@ -1207,6 +1286,7 @@ function lpFire(kind, id, date) {
   if (kind === 'note') { openNoteEdit(id); return; }
   if (kind === 'cell') { lpEditCell(id, date); return; }
   if (kind === 'td1') { openTd1Edit(id, date); return; } // date = cut key ('mid'/'end'/'week')
+  if (kind === 'note1d') { openNoteTd1Edit(id, date); return; } // Note-slip row: date = cut key
 }
 function lpEditCell(agentId, date) {
   // Both shifts have data -> show the detail modal so he picks morning or evening.
@@ -1817,11 +1897,24 @@ function noteBalance(a) {
   let v = note.balances[a.id];
   return (v === undefined || v === null) ? null : Number(v);
 }
+// ---------- NOTE TAB (Pho Dec 7, v1.0.5) ----------
+// 2D/3D and 1D are NEVER stacked one above the other — the selector
+// decides which record shows. Default 2D/3D. Both tabs share the same
+// week navigation (noteWeekOffset, one week at a time).
+let noteTab = '23';
+function setNoteTab(tab) {
+  noteTab = tab === '1d' ? '1d' : '23';
+  renderNote();
+}
 function renderNote() {
   let wk = noteWeekDates(noteWeekOffset);
   let shortD = d => { let p = d.split('-'); return Number(p[1]) + '/' + Number(p[2]); };
   document.getElementById('noteWeekLabel').textContent = shortD(wk[0]) + ' ~ ' + shortD(wk[4]);
-  renderNoteTd1Slip();
+  document.getElementById('noteTab23Btn').classList.toggle('active', noteTab === '23');
+  document.getElementById('noteTab1dBtn').classList.toggle('active', noteTab === '1d');
+  document.getElementById('note23Card').style.display = noteTab === '23' ? 'block' : 'none';
+  document.getElementById('noteTd1Card').style.display = noteTab === '1d' ? 'block' : 'none';
+  if (noteTab === '1d') { renderNoteTd1Slip(); return; }
   let emptyEl = document.getElementById('noteEmpty');
   if (agents.length === 0) {
     emptyEl.style.display = 'block';
@@ -1847,46 +1940,69 @@ function renderNote() {
     `<thead><tr><th>${t('col_name')}</th><th>2D</th><th>3D</th><th>${t('col_balance')}</th><th>${t('total_col')}</th></tr></thead><tbody>${rows}</tbody>`;
 }
 
-// ---------- NOTE 1D SLIP (Pho Dec 7) ----------
-// A SEPARATE 1D slip inside the Note screen, below the 2D/3D table.
+// ---------- NOTE 1D SLIP (Pho Dec 7; CORRECTED v1.0.5) ----------
+// A SEPARATE 1D slip inside the Note screen, shown ONLY when the 1D
+// tab is selected (never stacked above/below the 2D/3D table).
 // Columns: အမည် | ရရန် | အကျန် | Total. ရရန် = the person's 1D net
 // for the displayed period (sum of single signed amounts; + receivable /
-// ရစရာ, − payable / ပေးစရာ). အကျန် = ရရန် + the person's 1D Adj. for
-// that period (Adj. shown in brackets [+N] when non-zero, as in the 1D
-// Total). Total (per-person) = the အကျန် figure; the grand Total row
-// sums the အကျန် column. Uses ONLY 1D people + 1D entries (+ the orphan
-// rule, as in the 1D Total). 1D NEVER mixes into the 2D/3D Note table.
-// Shares the Note's week navigation (noteWeekOffset, one week at a
-// time) — a new week replaces the old in the current view; ◀ shows the
-// old week again. 3-day (cut) view is the default: two slips (Tue–Thu,
-// Fri–Sun; Monday folds into Tue–Thu). 7-day (week) view: one Mon–Sun
-// summary (Monday in its own right). The toggle is INDEPENDENT of the
-// 1D Total screen's toggle.
+// ရစရာ, − payable / ပေးစရာ). အကျန် = a MANUAL per-person balance Pho
+// taps the cell and types himself (+ ရစရာကျန် remaining receivable /
+// − ပေးစရာကျန် remaining payable); the app has NO such record — it is
+// NEVER derived from any 1D entry and NEVER reads the 1D Total Adj.
+// (td1Adj). Empty until entered (cell shows —). Total (per-person) =
+// ရရန် + အကျန် (adds the + balances, subtracts the − balances); the
+// grand Total row sums the per-person Totals. Uses ONLY 1D people +
+// 1D entries (+ the orphan rule, as in the 1D Total). 1D NEVER mixes
+// into the 2D/3D Note table. Shares the Note's week navigation
+// (noteWeekOffset, one week at a time) — a new week replaces the old
+// in the current view; ◀ shows the old week again. 3-day (cut) view is
+// the default: two slips (Tue–Thu, Fri–Sun; Monday folds into
+// Tue–Thu). 7-day (week) view: one Mon–Sun summary (Monday in its own
+// right). The toggle is INDEPENDENT of the 1D Total screen's toggle.
+// Long-press a row → edit sheet (per-date amounts + ငွေရှင်းပြီး for
+// that week + ဖျက်). Settled is per person PER WEEK in a separate 1D
+// store; the red line shows but numbers keep their original colours.
 let noteTd1View = 'cut';
 function setNoteTd1View(v) {
   noteTd1View = v === 'week' ? 'week' : 'cut';
   renderNoteTd1Slip();
 }
-function noteTd1SlipTable(dates, adjKeys, label) {
+// Manual per-person balance (Pho Dec 7, v1.0.5): null = not entered.
+function td1NoteBalFor(personId) {
+  let v = td1NoteBal[personId];
+  return (v === undefined || v === null) ? null : Number(v);
+}
+function td1NoteBalSet(personId, val) {
+  if (!val) delete td1NoteBal[personId]; else td1NoteBal[personId] = val;
+  saveTd1NoteBalList();
+}
+function isTd1NoteSettledForWeek(personId, mondayStr) {
+  let s = td1NoteSettled && td1NoteSettled[personId];
+  return !!(s && typeof s === 'object' && s[mondayStr]);
+}
+function noteTd1SlipTable(dates, label, cutKey) {
   let people = td1RowPeople(dates);
+  let mondayStr = noteWeekKey();
   let head = `<div style="font-size:13px; font-weight:700; color:#f0b429; margin:12px 0 6px;">${label}</div>`;
   if (people.length === 0) {
     return head + `<div class="empty-note" style="padding:14px 10px;">${t('note_td1_empty')}</div>`;
   }
   let rows = '';
-  let gR = 0, gB = 0;
+  let gR = 0, gBal = 0, gT = 0, hasBal = false;
   people.forEach(a => {
     let r = td1TotalsFor(a, dates);
-    let adj = adjKeys.reduce((s, k) => s + td1AdjFor(a.id, k.mondayStr, k.cut), 0);
-    let bal = r.total + adj;
-    gR += r.total; gB += bal;
+    let bal = td1NoteBalFor(a.id);
+    let total = r.total + (bal === null ? 0 : bal);
+    let settled = isTd1NoteSettledForWeek(a.id, mondayStr);
+    gR += r.total; gT += total;
+    if (bal !== null) { gBal += bal; hasBal = true; }
     let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
     let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
-    let balCell = sign(bal) + bal.toLocaleString();
-    if (adj !== 0) balCell += `<div style="font-size:11px; color:#cbd3dd;">[${adj > 0 ? '+' : ''}${adj.toLocaleString()}]</div>`;
-    rows += `<tr><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td><td class="${cls(r.total)}">${sign(r.total)}${r.total.toLocaleString()}</td><td class="${cls(bal)}">${balCell}</td><td class="${cls(bal)}"><b>${sign(bal)}${bal.toLocaleString()}</b></td></tr>`;
+    let lp = `onpointerdown="lpStart(event, 'note1d', '${a.id}', '${cutKey}')" onpointermove="lpMove(event)" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false"`;
+    let balCell = bal === null ? '—' : sign(bal) + bal.toLocaleString();
+    rows += `<tr class="note-row${settled ? ' note-settled' : ''}" ${lp}><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td><td class="${cls(r.total)}">${sign(r.total)}${r.total.toLocaleString()}</td><td class="tap-cell ${bal === null ? 'zero' : cls(bal)}" onclick="openTd1NoteBal('${a.id}')">${balCell}</td><td class="${cls(total)}"><b>${sign(total)}${total.toLocaleString()}</b></td></tr>`;
   });
-  rows += `<tr><td class="name-cell">${t('total_col')}</td><td class="${cls(gR)}"><b>${sign(gR)}${gR.toLocaleString()}</b></td><td class="${cls(gB)}"><b>${sign(gB)}${gB.toLocaleString()}</b></td><td class="${cls(gB)}"><b>${sign(gB)}${gB.toLocaleString()}</b></td></tr>`;
+  rows += `<tr><td class="name-cell">${t('total_col')}</td><td class="${cls(gR)}"><b>${sign(gR)}${gR.toLocaleString()}</b></td><td class="${hasBal ? cls(gBal) : 'zero'}"><b>${hasBal ? sign(gBal) + gBal.toLocaleString() : '—'}</b></td><td class="${cls(gT)}"><b>${sign(gT)}${gT.toLocaleString()}</b></td></tr>`;
   return head +
     `<div class="rep-scroll"><table class="rep"><thead><tr><th>${t('col_name')}</th><th>${t('col_receivable')}</th><th>${t('note_td1_balance')}</th><th>${t('total_col')}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -1896,7 +2012,6 @@ function renderNoteTd1Slip() {
   document.getElementById('noteTd1ViewCutBtn').classList.toggle('active', noteTd1View === 'cut');
   document.getElementById('noteTd1ViewWeekBtn').classList.toggle('active', noteTd1View === 'week');
   let cuts = td1CutDates(noteWeekOffset);
-  let mondayStr = noteWeekKey();
   let shortD = d => { let p = d.split('-'); return Number(p[1]) + '/' + Number(p[2]); };
   let wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   let wdOf = ds => { let p = ds.split('-'); return wd[new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay()]; };
@@ -1906,16 +2021,162 @@ function renderNoteTd1Slip() {
     let weekDays = [dayAt(0), dayAt(1), dayAt(2), dayAt(3), dayAt(4), dayAt(5), dayAt(6)];
     let range = wdOf(weekDays[0]) + ' ' + shortD(weekDays[0]) + ' ~ ' + wdOf(weekDays[6]) + ' ' + shortD(weekDays[6]);
     el.innerHTML = noteTd1SlipTable(weekDays,
-      [{ mondayStr, cut: 'mid' }, { mondayStr, cut: 'end' }],
-      t('td1_view_week') + ' · ' + range);
+      t('td1_view_week') + ' · ' + range, 'week');
   } else {
     let midRange = wdOf(cuts.midLabel[0]) + ' ' + shortD(cuts.midLabel[0]) + ' ~ ' + wdOf(cuts.midLabel[1]) + ' ' + shortD(cuts.midLabel[1]);
     let endRange = wdOf(cuts.endLabel[0]) + ' ' + shortD(cuts.endLabel[0]) + ' ~ ' + wdOf(cuts.endLabel[1]) + ' ' + shortD(cuts.endLabel[1]);
     el.innerHTML = noteTd1SlipTable(cuts.midweek,
-      [{ mondayStr, cut: 'mid' }], t('td1_midweek') + ' · ' + midRange)
+      t('td1_midweek') + ' · ' + midRange, 'mid')
       + noteTd1SlipTable(cuts.weekend,
-      [{ mondayStr, cut: 'end' }], t('td1_weekend') + ' · ' + endRange);
+      t('td1_weekend') + ' · ' + endRange, 'end');
   }
+}
+
+// ---------- 1D NOTE-SLIP EDIT (long-press a 1D Note-slip row) ----------
+// Per-date amounts for the period + ငွေရှင်းပြီး for the displayed
+// week + ဖျက် (removes the period's entries and clears the manual
+// အကျန်). NO Adj. row — the Note slip never reads the 1D Total Adj.
+let noteTd1EditPersonId = null, noteTd1EditCutKey = null, noteTd1EditDates = [], noteTd1EditSettled = false;
+function openNoteTd1Edit(personId, cutKey) {
+  let p = td1People.find(x => x.id === personId);
+  let a = p || agents.find(x => x.id === personId);
+  let name = a ? a.name : personId;
+  noteTd1EditPersonId = personId;
+  noteTd1EditCutKey = cutKey;
+  let cuts = td1CutDates(noteWeekOffset);
+  let cutLabel = '';
+  if (cutKey === 'mid') { noteTd1EditDates = cuts.midweek; cutLabel = t('td1_midweek'); }
+  else if (cutKey === 'end') { noteTd1EditDates = cuts.weekend; cutLabel = t('td1_weekend'); }
+  else { noteTd1EditDates = [...cuts.midweek, ...cuts.weekend]; cutLabel = t('td1_view_week'); }
+  noteTd1EditSettled = isTd1NoteSettledForWeek(personId, noteWeekKey());
+  let shortD = d => { let p2 = d.split('-'); return Number(p2[1]) + '/' + Number(p2[2]); };
+  let html = '';
+  noteTd1EditDates.forEach(d => {
+    let e = td1Entries.find(x => x.date === d && x.agentId === personId);
+    if (!e) return;
+    let v = td1AmtOf(e, a ? a.type : 'user');
+    html += `<div class="td1-edit-row"><label>${td1Dow(d)} ${shortD(d)}</label><input type="number" data-td1-date="${d}" value="${v}"></div>`;
+  });
+  document.getElementById('noteTd1EditTitle').textContent = name + t('td1_edit_suffix');
+  document.getElementById('noteTd1EditSub').textContent = cutLabel + ' · ' + shortD(noteTd1EditDates[0]) + ' ~ ' + shortD(noteTd1EditDates[noteTd1EditDates.length - 1]);
+  document.getElementById('noteTd1EditRows').innerHTML = html;
+  paintNoteTd1SettledBtn();
+  document.getElementById('noteTd1EditModalBg').classList.add('show');
+}
+function closeNoteTd1EditModal() {
+  noteTd1EditPersonId = null;
+  document.getElementById('noteTd1EditModalBg').classList.remove('show');
+}
+function paintNoteTd1SettledBtn() {
+  let b = document.getElementById('noteTd1EditSettledBtn');
+  b.textContent = noteTd1EditSettled ? '✓ ' + t('note_settled') : t('note_unsettled');
+  b.className = 'btn btn-block ' + (noteTd1EditSettled ? 'btn-gold' : 'btn-outline');
+}
+function toggleNoteTd1Settled() {
+  noteTd1EditSettled = !noteTd1EditSettled;
+  paintNoteTd1SettledBtn();
+}
+function saveNoteTd1Edit() {
+  if (!noteTd1EditPersonId) return;
+  document.querySelectorAll('#noteTd1EditRows [data-td1-date]').forEach(inp => {
+    let date = inp.getAttribute('data-td1-date');
+    let v = Number(inp.value) || 0;
+    let idx = td1Entries.findIndex(e => e.date === date && e.agentId === noteTd1EditPersonId);
+    if (v === 0) { if (idx >= 0) td1Entries.splice(idx, 1); }
+    else {
+      let record = { date, agentId: noteTd1EditPersonId, amt: v };
+      if (idx >= 0) td1Entries[idx] = record; else td1Entries.push(record);
+    }
+  });
+  // Settled is per person PER WEEK: record only the displayed week.
+  let wk = noteWeekKey();
+  if (noteTd1EditSettled) {
+    if (!td1NoteSettled[noteTd1EditPersonId] || typeof td1NoteSettled[noteTd1EditPersonId] !== 'object') td1NoteSettled[noteTd1EditPersonId] = {};
+    td1NoteSettled[noteTd1EditPersonId][wk] = true;
+  } else {
+    let s = td1NoteSettled[noteTd1EditPersonId];
+    if (s && typeof s === 'object') {
+      delete s[wk];
+      if (Object.keys(s).length === 0) delete td1NoteSettled[noteTd1EditPersonId];
+    }
+  }
+  saveTd1EntriesList(td1Entries);
+  saveTd1NoteSettledList();
+  closeNoteTd1EditModal();
+  renderNote();
+  toast(t('toast_saved'));
+}
+function deleteNoteTd1Edit() {
+  if (!noteTd1EditPersonId) return;
+  let p = td1People.find(x => x.id === noteTd1EditPersonId);
+  let a = p || agents.find(x => x.id === noteTd1EditPersonId);
+  let name = a ? a.name : noteTd1EditPersonId;
+  if (!confirm(name + t('confirm_delete'))) return;
+  td1Entries = td1Entries.filter(e => !(e.agentId === noteTd1EditPersonId && noteTd1EditDates.indexOf(e.date) >= 0));
+  td1NoteBalSet(noteTd1EditPersonId, 0); // clears the manual အကျန်
+  let s = td1NoteSettled[noteTd1EditPersonId];
+  if (s && typeof s === 'object') {
+    delete s[noteWeekKey()];
+    if (Object.keys(s).length === 0) delete td1NoteSettled[noteTd1EditPersonId];
+  }
+  saveTd1EntriesList(td1Entries);
+  saveTd1NoteSettledList();
+  closeNoteTd1EditModal();
+  renderNote();
+  toast(t('toast_deleted'));
+}
+
+// ---------- 1D NOTE-SLIP BALANCE (tap an အကျန် cell) ----------
+// Pho types the remaining balance himself (+ ရစရာကျန် / − ပေးစရာကျန်).
+// The input holds the absolute value; the +/− button is the sign.
+let td1NoteBalEditPersonId = null, td1NoteBalEditSign = 1;
+function openTd1NoteBal(personId) {
+  let p = td1People.find(x => x.id === personId);
+  let a = p || agents.find(x => x.id === personId);
+  let name = a ? a.name : personId;
+  td1NoteBalEditPersonId = personId;
+  let v = td1NoteBalFor(personId);
+  td1NoteBalEditSign = (v !== null && v < 0) ? -1 : 1;
+  document.getElementById('td1NoteBalTitle').textContent = name + ' — ' + t('note_td1_balance');
+  document.getElementById('td1NoteBalSub').textContent = t('note_td1_bal_hint');
+  document.getElementById('td1NoteBalInput').value = v === null ? '' : Math.abs(v);
+  paintTd1NoteBalSignBtn();
+  updateTd1NoteBalEcho();
+  document.getElementById('td1NoteBalModalBg').classList.add('show');
+}
+function closeTd1NoteBalModal() {
+  td1NoteBalEditPersonId = null;
+  document.getElementById('td1NoteBalModalBg').classList.remove('show');
+}
+function paintTd1NoteBalSignBtn() {
+  let b = document.getElementById('td1NoteBalSignBtn');
+  if (!b) return;
+  b.textContent = td1NoteBalEditSign < 0 ? '−' : '+';
+  b.className = 'btn ' + (td1NoteBalEditSign < 0 ? 'btn-gold' : 'btn-outline');
+}
+function toggleTd1NoteBalSign() {
+  td1NoteBalEditSign = -td1NoteBalEditSign;
+  paintTd1NoteBalSignBtn();
+  updateTd1NoteBalEcho();
+}
+function updateTd1NoteBalEcho() {
+  let v = td1NoteBalEditSign * (Math.abs(Number(document.getElementById('td1NoteBalInput').value)) || 0);
+  document.getElementById('td1NoteBalEcho').textContent = t('note_td1_balance') + ' ' + sign(v) + v.toLocaleString();
+}
+function saveTd1NoteBal() {
+  if (!td1NoteBalEditPersonId) return;
+  let v = td1NoteBalEditSign * (Math.abs(Number(document.getElementById('td1NoteBalInput').value)) || 0);
+  td1NoteBalSet(td1NoteBalEditPersonId, v);
+  closeTd1NoteBalModal();
+  renderNote();
+  toast(t('toast_saved'));
+}
+function clearTd1NoteBal() {
+  if (!td1NoteBalEditPersonId) return;
+  td1NoteBalSet(td1NoteBalEditPersonId, 0);
+  closeTd1NoteBalModal();
+  renderNote();
+  toast(t('toast_saved'));
 }
 
 // ---------- NOTE EDIT (long-press a row) ----------
@@ -2157,13 +2418,13 @@ function confirmReset() {
   wipeAllData();
 }
 function wipeAllData() {
-  agents = []; entries = []; td3Entries = []; td1Entries = []; td1People = []; td1Adj = {};
+  agents = []; entries = []; td3Entries = []; td1Entries = []; td1People = []; td1Adj = {}; td1NoteBal = {}; td1NoteSettled = {};
   note = { balances: {}, settled: {} };
   settings.pin = null;
   locked = false;
   let ls = document.getElementById('lockScreen');
   if (ls && ls.classList) ls.classList.remove('show');
-  saveAgentsList(); saveEntriesList(); saveTd3EntriesList(); saveTd1EntriesList(); saveTd1PeopleList(); saveTd1AdjList(); saveNoteList(); saveSettingsList();
+  saveAgentsList(); saveEntriesList(); saveTd3EntriesList(); saveTd1EntriesList(); saveTd1PeopleList(); saveTd1AdjList(); saveTd1NoteBalList(); saveTd1NoteSettledList(); saveNoteList(); saveSettingsList();
   document.getElementById('resetBtn').textContent = t('reset_btn');
   renderCurrent();
   toast(t('reset_done'));
