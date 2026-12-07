@@ -705,6 +705,9 @@ function applyState(s) {
   // Per-week settled migration (Pho Dec 7): old per-person flags become
   // one-week flags. Runs on every load; a no-op once migrated.
   migrateSettled();
+  // Per-week balance migration (Pho Dec 7): old per-person balances become
+  // one-week balances. Runs on every load; a no-op once migrated.
+  migrateNoteBalances();
   // 1D single-amount migration (Pho Dec 7): old {bet, payout} records
   // become one signed amount. Runs on every load; a no-op once migrated.
   migrateTd1Entries();
@@ -1806,9 +1809,10 @@ function editTd3FromDetail(agentId, date) {
 // forward to see old weeks. The label (Daydate) follows the phone's date.
 // 2D entries fall Mon–Fri; a 3D draw day (1st/16th) can fall on a weekend, so
 // the filter is the full Mon–Sun week (no 3D entry is ever lost); the label
-// shows Mon ~ Fri like the 2D report. Balance (အကျန်) stays per-person;
-// settled is per person PER WEEK (Pho Dec 7) — the red line shows only on
-// the week that was settled, never on later weeks.
+// shows Mon ~ Fri like the 2D report. Balance (အကျန်) is per person PER
+// WEEK (Pho Dec 7) — it shows only on the week it was entered, never on
+// later weeks; settled is per person PER WEEK too — the red line shows
+// only on the week that was settled, never on later weeks.
 let noteWeekOffset = 0;
 function noteWeekDates(offsetWeeks) {
   let monday = getMondayOfWeek(offsetWeeks);
@@ -1884,6 +1888,34 @@ function migrateSettled() {
   });
   if (changed) persist();
 }
+// ---------- NOTE BALANCE — per person PER WEEK (Pho Dec 7) ----------
+// Storage: note.balances[agentId] = { 'YYYY-MM-DD': value } where the key is
+// the Monday of the week the balance was entered (the same Monday the Note
+// week label uses). The balance shows ONLY on that week — it never follows
+// the person into later weeks ("ကပ်ပြီး လိုက်ပေါ်နေတယ်" was the bug). The
+// balance edit in the long-press sheet always records the CURRENTLY
+// DISPLAYED week. The grand row sums only the displayed week's balances.
+// Old shape (pre-Dec-7): note.balances[agentId] === number (per-person).
+// migrateNoteBalances() (called from applyState on every load) moves each
+// such number to ONE week: the week of the person's most recent non-zero
+// 2D/3D Note total, or the week immediately before the current week if they
+// have no non-zero week at all. After migration no flat number remains.
+// (The 1D Note slip's manual balance, ledger_td1_note_bal, is NOT this —
+// it stays a per-person remaining balance, untouched here.)
+function migrateNoteBalances() {
+  if (!note.balances) note.balances = {};
+  let changed = false;
+  Object.keys(note.balances).forEach(id => {
+    if (typeof note.balances[id] === 'number') {
+      let week = lastNonZeroWeek(id) || fmtDate(getMondayOfWeek(-1));
+      let v = note.balances[id];
+      note.balances[id] = {};
+      note.balances[id][week] = v;
+      changed = true;
+    }
+  });
+  if (changed) persist();
+}
 function noteTotalsFor(a, balOverride) {
   let t2 = 0, t3 = 0;
   let wk = noteWeekDates(noteWeekOffset);
@@ -1894,7 +1926,11 @@ function noteTotalsFor(a, balOverride) {
   return { d2: t2, d3: t3, bal: bal, total: t2 + t3 + bal };
 }
 function noteBalance(a) {
-  let v = note.balances[a.id];
+  // Per-week balance: only the CURRENTLY DISPLAYED week's balance (null
+  // when none — the table shows '-' and the Total excludes it).
+  let b = note.balances && note.balances[a.id];
+  if (!b || typeof b !== 'object') return null;
+  let v = b[noteWeekKey()];
   return (v === undefined || v === null) ? null : Number(v);
 }
 // ---------- NOTE TAB (Pho Dec 7, v1.0.5) ----------
@@ -2255,9 +2291,11 @@ function syncNoteBalFromReels() {
 function saveNoteEdit() {
   if (!noteEditAgentId) return;
   let v = noteEditSign * reelsValue('notebal');
-  note.balances[noteEditAgentId] = v;
-  // Settled is per person PER WEEK: record only the currently displayed week.
+  // Balance is per person PER WEEK: record only the currently displayed week.
   let wk = noteWeekKey();
+  if (!note.balances[noteEditAgentId] || typeof note.balances[noteEditAgentId] !== 'object') note.balances[noteEditAgentId] = {}; // stale old-shape flat number
+  note.balances[noteEditAgentId][wk] = v;
+  // Settled is per person PER WEEK: record only the currently displayed week.
   if (note.settled[noteEditAgentId] === true) note.settled[noteEditAgentId] = {}; // stale old-shape flag
   if (noteEditSettled) {
     if (!note.settled[noteEditAgentId] || typeof note.settled[noteEditAgentId] !== 'object') note.settled[noteEditAgentId] = {};
