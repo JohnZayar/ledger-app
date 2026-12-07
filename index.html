@@ -307,7 +307,7 @@
     </div>
   </div>
 
-  <!-- 1D TOTAL (Football — 3-day cuts, Pho Dec 7: Tue–Thu + Fri–Sun, one slip per cut) -->
+  <!-- 1D TOTAL (Football — cuts, Pho Dec 7: Mon–Thu + Fri–Sun, one slip per cut) -->
   <div id="screen-1dtotal" class="screen">
     <div class="screen-head">
       <button class="back-btn" onclick="goBack()">‹ <span data-i18n="back_home">ပင်မ</span></button>
@@ -786,7 +786,7 @@ const STR = {
     td3_title: '3D ချုပ်', td3_label: 'ထွက်တဲ့ ရက် ရွေးပါ (၁ လမှာ ၁ ရက် နဲ့ ၁၆ ရက် ၂ ခါပဲ)',
     td3_day1: '1 ရက်', td3_day16: '16 ရက်', td3_empty: 'ဒီရက်မှာ စာရင်း မရှိသေးပါ။',
     td1_title: '1D ချုပ် — ဘောပွဲ', td1_empty: 'ဒီဖြတ်မှာ စာရင်း မရှိသေးပါ။',
-    td1_midweek: 'အင်္ဂါ – ကြာသပတေး', td1_weekend: 'သောကြာ – တနင်္ဂနွေ',
+    td1_midweek: 'တနင်္လာ – ကြာသပတေး', td1_weekend: 'သောကြာ – တနင်္ဂနွေ',
     td1_amt_label: 'ရစရာ (+) / ပေးစရာ (−)', td1_receive: 'ရစရာ', td1_pay: 'ပေးစရာ',
     td1_view_cut: 'ဖြတ်', td1_view_week: 'တပတ်', td1_alltotal: 'AllTotal',
     td1_edit_suffix: ' — ပြင်ဆင်ရန်', td1_adj_label: 'Adj.', td1_delete_btn: 'ဖျက်မည်',
@@ -848,7 +848,7 @@ const STR = {
     td3_title: '3D Total', td3_label: 'Pick the draw day (1st and 16th, twice a month)',
     td3_day1: '1st', td3_day16: '16th', td3_empty: 'No entries on this day yet.',
     td1_title: '1D Total — Football', td1_empty: 'No entries in this cut yet.',
-    td1_midweek: 'Tue – Thu', td1_weekend: 'Fri – Sun',
+    td1_midweek: 'Mon – Thu', td1_weekend: 'Fri – Sun',
     td1_amt_label: 'Receivable (+) / Payable (−)', td1_receive: 'Receivable', td1_pay: 'Payable',
     td1_view_cut: 'Cut', td1_view_week: 'Week', td1_alltotal: 'AllTotal',
     td1_edit_suffix: ' — Edit', td1_adj_label: 'Adj.', td1_delete_btn: 'Delete',
@@ -1339,19 +1339,19 @@ function renderTd3Day() {
     : '';
 }
 
-// ---------- 1D TOTAL (Football — 3-day cuts, Pho Dec 7) ----------
-// Midweek cut Tue–Thu, weekend cut Fri–Sun, one summary slip per cut.
-// Monday is a rest day (usually no matches) — a rare Monday record joins
-// the FOLLOWING Tue–Thu cut of the same week, so it stays visible in its
-// own week instead of vanishing or landing in the previous week.
+// ---------- 1D TOTAL (Football — cuts, Pho Dec 7) ----------
+// Cut 1 Mon–Thu (4 days), Cut 2 Fri–Sun (3 days), one summary slip
+// per cut. Monday HAS its own column in Cut 1 (Pho Dec 7: Monday
+// matches were disappearing) — it is no longer folded invisibly
+// into the midweek Total.
 let td1WeekOffset = 0;
 function td1CutDates(offsetWeeks) {
   let monday = getMondayOfWeek(offsetWeeks);
   let at = i => { let d = new Date(monday); d.setDate(d.getDate() + i); return fmtDate(d); };
   return {
-    midweek: [at(0), at(1), at(2), at(3)], // Mon folds into Tue–Thu
+    midweek: [at(0), at(1), at(2), at(3)], // Mon, Tue, Wed, Thu
     weekend: [at(4), at(5), at(6)],         // Fri, Sat, Sun
-    midLabel: [at(1), at(3)],               // Tue .. Thu (nominal range)
+    midLabel: [at(0), at(3)],               // Mon .. Thu
     endLabel: [at(4), at(6)]                // Fri .. Sun
   };
 }
@@ -1403,11 +1403,9 @@ function td1RowPeople(dates) {
   return rows;
 }
 // ---------- 1D TOTAL — day columns + cut/week views (Pho Dec 7) ----------
-// Cut view (default): two slips — midweek Tue–Thu and weekend Fri–Sun.
-// Each day is its own column; Total = sum of the days. Monday (rest
-// day) has NO column in the cut view — a Monday record folds into the
-// midweek Total. Week view: ONE table, all 7 days Mon–Sun, so an
-// interim Monday match (ကြားပွဲ) can be recorded and seen.
+// Cut view (default): two slips — Cut 1 Mon–Thu (4 days) and Cut 2
+// Fri–Sun (3 days). Each day is its own column; Total = sum of the
+// days. Week view: ONE table, all 7 days Mon–Sun.
 // Total cell: the Total; when an Adj. [+N] is present the အကျန်
 // (balance = Total + Adj.) is shown as the final figure.
 // AllTotal (grand row) sums the အကျန် of all people in that table.
@@ -1472,7 +1470,7 @@ function renderTd1() {
   document.getElementById('td1ViewWeekBtn').classList.toggle('active', td1View === 'week');
   let mondayStr = fmtDate(monday);
   let dayAt = i => { let d = new Date(monday); d.setDate(d.getDate() + i); return fmtDate(d); };
-  let midDays = [dayAt(1), dayAt(2), dayAt(3)];
+  let midDays = [dayAt(0), dayAt(1), dayAt(2), dayAt(3)];
   let endDays = [dayAt(4), dayAt(5), dayAt(6)];
   let weekDays = [dayAt(0), dayAt(1), dayAt(2), dayAt(3), dayAt(4), dayAt(5), dayAt(6)];
   if (td1View === 'week') {
@@ -1991,10 +1989,11 @@ function renderNote() {
 // 1D entries (+ the orphan rule, as in the 1D Total). 1D NEVER mixes
 // into the 2D/3D Note table. Shares the Note's week navigation
 // (noteWeekOffset, one week at a time) — a new week replaces the old
-// in the current view; ◀ shows the old week again. 3-day (cut) view is
-// the default: two slips (Tue–Thu, Fri–Sun; Monday folds into
-// Tue–Thu). 7-day (week) view: one Mon–Sun summary (Monday in its own
-// right). The toggle is INDEPENDENT of the 1D Total screen's toggle.
+// in the current view; ◀ shows the old week again. Cut view is
+// the default: two slips (Mon–Thu, Fri–Sun; the Note slip has no day
+// columns, so Monday's amount is inside the midweek ရရန်). 7-day
+// (week) view: one Mon–Sun summary. The toggle is INDEPENDENT of
+// the 1D Total screen's toggle.
 // Long-press a row → edit sheet (per-date amounts + ငွေရှင်းပြီး for
 // that week + ဖျက်). Settled is per person PER WEEK in a separate 1D
 // store; the red line shows but numbers keep their original colours.
