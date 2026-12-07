@@ -1382,6 +1382,14 @@ function td1AdjSet(personId, mondayStr, cut, val) {
   if (!val) delete td1Adj[k]; else td1Adj[k] = val;
   saveTd1AdjList();
 }
+// 1D Note slip: the Adj. for one period (SHARED with the 1D Total screen,
+// Pho Dec 7 20:19 — one store, td1Adj). Cut view = that cut's Adj.;
+// week view = mid + end.
+function td1NoteAdjFor(personId, mondayStr, cutKey) {
+  if (cutKey === 'mid') return td1AdjFor(personId, mondayStr, 'mid');
+  if (cutKey === 'end') return td1AdjFor(personId, mondayStr, 'end');
+  return td1AdjFor(personId, mondayStr, 'mid') + td1AdjFor(personId, mondayStr, 'end');
+}
 // Rows for a 1D slip: every 1D person with entries in these dates, PLUS
 // any "orphan" 1D entries whose agentId is NOT in the 1D list. Orphans
 // are the entries made before the separate 1D list existed (Dec 7
@@ -2026,16 +2034,20 @@ function noteTd1SlipTable(dates, label, cutKey) {
   let gR = 0, gBal = 0, gT = 0, hasBal = false;
   people.forEach(a => {
     let r = td1TotalsFor(a, dates);
+    let adj = td1NoteAdjFor(a.id, mondayStr, cutKey);
+    let recv = r.total + adj; // ရရန် = sum of amounts + shared Adj. (Pho Dec 7 20:19)
     let bal = td1NoteBalFor(a.id);
-    let total = r.total + (bal === null ? 0 : bal);
+    let total = recv + (bal === null ? 0 : bal);
     let settled = isTd1NoteSettledForWeek(a.id, mondayStr);
-    gR += r.total; gT += total;
+    gR += recv; gT += total;
     if (bal !== null) { gBal += bal; hasBal = true; }
     let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
     let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
     let lp = `onpointerdown="lpStart(event, 'note1d', '${a.id}', '${cutKey}')" onpointermove="lpMove(event)" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false"`;
     let balCell = bal === null ? '—' : sign(bal) + bal.toLocaleString();
-    rows += `<tr class="note-row${settled ? ' note-settled' : ''}" ${lp}><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td><td class="${cls(r.total)}">${sign(r.total)}${r.total.toLocaleString()}</td><td class="tap-cell ${bal === null ? 'zero' : cls(bal)}" onclick="openTd1NoteBal('${a.id}')">${balCell}</td><td class="${cls(total)}"><b>${sign(total)}${total.toLocaleString()}</b></td></tr>`;
+    let recvCell = sign(r.total) + r.total.toLocaleString();
+    if (adj !== 0) recvCell += ` <span style="font-size:11px; color:#cbd3dd;">[${adj > 0 ? '+' : ''}${adj.toLocaleString()}]</span>`;
+    rows += `<tr class="note-row${settled ? ' note-settled' : ''}" ${lp}><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td><td class="${cls(recv)}">${recvCell}</td><td class="tap-cell ${bal === null ? 'zero' : cls(bal)}" onclick="openTd1NoteBal('${a.id}')">${balCell}</td><td class="${cls(total)}"><b>${sign(total)}${total.toLocaleString()}</b></td></tr>`;
   });
   rows += `<tr><td class="name-cell">${t('total_col')}</td><td class="${cls(gR)}"><b>${sign(gR)}${gR.toLocaleString()}</b></td><td class="${hasBal ? cls(gBal) : 'zero'}"><b>${hasBal ? sign(gBal) + gBal.toLocaleString() : '—'}</b></td><td class="${cls(gT)}"><b>${sign(gT)}${gT.toLocaleString()}</b></td></tr>`;
   return head +
@@ -2071,7 +2083,7 @@ function renderNoteTd1Slip() {
 // Per-date amounts for the period + ငွေရှင်းပြီး for the displayed
 // week + ဖျက် (removes the period's entries and clears the manual
 // အကျန်). NO Adj. row — the Note slip never reads the 1D Total Adj.
-let noteTd1EditPersonId = null, noteTd1EditCutKey = null, noteTd1EditDates = [], noteTd1EditSettled = false;
+let noteTd1EditPersonId = null, noteTd1EditCutKey = null, noteTd1EditDates = [], noteTd1EditSettled = false, noteTd1EditAdjKeys = [];
 function openNoteTd1Edit(personId, cutKey) {
   let p = td1People.find(x => x.id === personId);
   let a = p || agents.find(x => x.id === personId);
@@ -2080,9 +2092,22 @@ function openNoteTd1Edit(personId, cutKey) {
   noteTd1EditCutKey = cutKey;
   let cuts = td1CutDates(noteWeekOffset);
   let cutLabel = '';
-  if (cutKey === 'mid') { noteTd1EditDates = cuts.midweek; cutLabel = t('td1_midweek'); }
-  else if (cutKey === 'end') { noteTd1EditDates = cuts.weekend; cutLabel = t('td1_weekend'); }
-  else { noteTd1EditDates = [...cuts.midweek, ...cuts.weekend]; cutLabel = t('td1_view_week'); }
+  let mondayStr = noteWeekKey();
+  if (cutKey === 'mid') {
+    noteTd1EditDates = cuts.midweek; cutLabel = t('td1_midweek');
+    noteTd1EditAdjKeys = [{ mondayStr, cut: 'mid', label: t('td1_midweek') }];
+  }
+  else if (cutKey === 'end') {
+    noteTd1EditDates = cuts.weekend; cutLabel = t('td1_weekend');
+    noteTd1EditAdjKeys = [{ mondayStr, cut: 'end', label: t('td1_weekend') }];
+  }
+  else {
+    noteTd1EditDates = [...cuts.midweek, ...cuts.weekend]; cutLabel = t('td1_view_week');
+    noteTd1EditAdjKeys = [
+      { mondayStr, cut: 'mid', label: t('td1_midweek') },
+      { mondayStr, cut: 'end', label: t('td1_weekend') },
+    ];
+  }
   noteTd1EditSettled = isTd1NoteSettledForWeek(personId, noteWeekKey());
   let shortD = d => { let p2 = d.split('-'); return Number(p2[1]) + '/' + Number(p2[2]); };
   let html = '';
@@ -2091,6 +2116,11 @@ function openNoteTd1Edit(personId, cutKey) {
     if (!e) return;
     let v = td1AmtOf(e, a ? a.type : 'user');
     html += `<div class="td1-edit-row"><label>${td1Dow(d)} ${shortD(d)}</label><input type="number" data-td1-date="${d}" value="${v}"></div>`;
+  });
+  // Shared Adj. (same store as the 1D Total screen, Pho Dec 7 20:19).
+  noteTd1EditAdjKeys.forEach(k => {
+    let v = td1AdjFor(personId, k.mondayStr, k.cut);
+    html += `<div class="td1-edit-row"><label>${t('td1_adj_label')} — ${k.label}</label><input type="number" data-td1-adj="${k.cut}" value="${v}"></div>`;
   });
   document.getElementById('noteTd1EditTitle').textContent = name + t('td1_edit_suffix');
   document.getElementById('noteTd1EditSub').textContent = cutLabel + ' · ' + shortD(noteTd1EditDates[0]) + ' ~ ' + shortD(noteTd1EditDates[noteTd1EditDates.length - 1]);
@@ -2123,6 +2153,13 @@ function saveNoteTd1Edit() {
       if (idx >= 0) td1Entries[idx] = record; else td1Entries.push(record);
     }
   });
+  // Shared Adj. (same store as the 1D Total screen, Pho Dec 7 20:19).
+  document.querySelectorAll('#noteTd1EditRows [data-td1-adj]').forEach(inp => {
+    let cut = inp.getAttribute('data-td1-adj');
+    let v = Number(inp.value) || 0;
+    let k = noteTd1EditAdjKeys.find(x => x.cut === cut);
+    if (k) td1AdjSet(noteTd1EditPersonId, k.mondayStr, k.cut, v);
+  });
   // Settled is per person PER WEEK: record only the displayed week.
   let wk = noteWeekKey();
   if (noteTd1EditSettled) {
@@ -2148,6 +2185,7 @@ function deleteNoteTd1Edit() {
   let name = a ? a.name : noteTd1EditPersonId;
   if (!confirm(name + t('confirm_delete'))) return;
   td1Entries = td1Entries.filter(e => !(e.agentId === noteTd1EditPersonId && noteTd1EditDates.indexOf(e.date) >= 0));
+  noteTd1EditAdjKeys.forEach(k => td1AdjSet(noteTd1EditPersonId, k.mondayStr, k.cut, 0)); // clear this period's shared Adj.
   td1NoteBalSet(noteTd1EditPersonId, 0); // clears the manual အကျန်
   let s = td1NoteSettled[noteTd1EditPersonId];
   if (s && typeof s === 'object') {
