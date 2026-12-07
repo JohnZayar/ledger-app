@@ -364,6 +364,15 @@
         <table class="rep" id="noteTable"></table>
       </div>
     </div>
+    <!-- 1D NOTE SLIP — separate from 2D/3D (Pho Dec 7): never mixes. -->
+    <div class="card card-tight" style="margin-top:10px;">
+      <div style="font-size:14px; font-weight:700; color:#f0b429; margin:2px 0 6px;" data-i18n="note_td1_title">1D — ဘောပွဲ</div>
+      <div class="shift-toggle" style="margin:2px 0 4px;">
+        <button id="noteTd1ViewCutBtn" class="active" onclick="setNoteTd1View('cut')" data-i18n="td1_view_cut">ဖြတ်</button>
+        <button id="noteTd1ViewWeekBtn" onclick="setNoteTd1View('week')" data-i18n="td1_view_week">တပတ်</button>
+      </div>
+      <div id="noteTd1Slips"></div>
+    </div>
   </div>
 
   <!-- SETTING -->
@@ -722,6 +731,8 @@ const STR = {
     modal_new: 'အကောင့်အသစ် ထည့်ရန်', modal_edit: 'အကောင့် ပြင်ဆင်ရန်', current_tag: '(လက်ရှိ)',
     agent_meta: 'ကော်: ', agent_meta_rate: '% · အဆ: ', agent_meta_3d: ' · 3D: ', agent_meta_3d_sep: '% / ',
     note_title: 'Note — စုစုပေါင်း + လက်ကျန်', note_empty: 'အကောင့်များ မရှိသေးပါ။',
+    note_td1_title: '1D — ဘောပွဲ', col_receivable: 'ရရန်', note_td1_balance: 'အကျန်',
+    note_td1_empty: 'ဒီအပတ်မှာ 1D စာရင်း မရှိသေးပါ။',
     note_bal_label: 'အကျန်', note_settled: 'ငွေရှင်းပြီး', note_unsettled: 'မရှင်းသေးဘူး',
     note_edit_suffix: ' — ပြင်ဆင်ရန်',
     setting_title: 'Setting', setting_lang: 'ဘာသာစကား', setting_pin: 'ပက်ဝက် (App Lock)',
@@ -781,6 +792,8 @@ const STR = {
     modal_new: 'Add account', modal_edit: 'Edit account', current_tag: '(current)',
     agent_meta: 'Comm: ', agent_meta_rate: '% · ×', agent_meta_3d: ' · 3D: ', agent_meta_3d_sep: '% / ',
     note_title: 'Note — Totals + Balances', note_empty: 'No accounts yet.',
+    note_td1_title: '1D — Football', col_receivable: 'Receivable', note_td1_balance: 'Balance',
+    note_td1_empty: 'No 1D entries this week.',
     note_bal_label: 'Adjustment', note_settled: 'Settled', note_unsettled: 'Not settled',
     note_edit_suffix: ' — Edit',
     setting_title: 'Settings', setting_lang: 'Language', setting_pin: 'PIN (App Lock)',
@@ -1808,6 +1821,7 @@ function renderNote() {
   let wk = noteWeekDates(noteWeekOffset);
   let shortD = d => { let p = d.split('-'); return Number(p[1]) + '/' + Number(p[2]); };
   document.getElementById('noteWeekLabel').textContent = shortD(wk[0]) + ' ~ ' + shortD(wk[4]);
+  renderNoteTd1Slip();
   let emptyEl = document.getElementById('noteEmpty');
   if (agents.length === 0) {
     emptyEl.style.display = 'block';
@@ -1831,6 +1845,77 @@ function renderNote() {
   rows += `<tr><td class="name-cell">${t('grand_total')}</td><td class="${cls(g2)}"><b>${sign(g2)}${g2.toLocaleString()}</b></td><td class="${cls(g3)}"><b>${sign(g3)}${g3.toLocaleString()}</b></td><td class="${cls(gB)}"><b>${hasBal ? sign(gB) + gB.toLocaleString() : '-'}</b></td><td class="${cls(gT)}"><b>${sign(gT)}${gT.toLocaleString()}</b></td></tr>`;
   document.getElementById('noteTable').innerHTML =
     `<thead><tr><th>${t('col_name')}</th><th>2D</th><th>3D</th><th>${t('col_balance')}</th><th>${t('total_col')}</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+// ---------- NOTE 1D SLIP (Pho Dec 7) ----------
+// A SEPARATE 1D slip inside the Note screen, below the 2D/3D table.
+// Columns: အမည် | ရရန် | အကျန် | Total. ရရန် = the person's 1D net
+// for the displayed period (sum of single signed amounts; + receivable /
+// ရစရာ, − payable / ပေးစရာ). အကျန် = ရရန် + the person's 1D Adj. for
+// that period (Adj. shown in brackets [+N] when non-zero, as in the 1D
+// Total). Total (per-person) = the အကျန် figure; the grand Total row
+// sums the အကျန် column. Uses ONLY 1D people + 1D entries (+ the orphan
+// rule, as in the 1D Total). 1D NEVER mixes into the 2D/3D Note table.
+// Shares the Note's week navigation (noteWeekOffset, one week at a
+// time) — a new week replaces the old in the current view; ◀ shows the
+// old week again. 3-day (cut) view is the default: two slips (Tue–Thu,
+// Fri–Sun; Monday folds into Tue–Thu). 7-day (week) view: one Mon–Sun
+// summary (Monday in its own right). The toggle is INDEPENDENT of the
+// 1D Total screen's toggle.
+let noteTd1View = 'cut';
+function setNoteTd1View(v) {
+  noteTd1View = v === 'week' ? 'week' : 'cut';
+  renderNoteTd1Slip();
+}
+function noteTd1SlipTable(dates, adjKeys, label) {
+  let people = td1RowPeople(dates);
+  let head = `<div style="font-size:13px; font-weight:700; color:#f0b429; margin:12px 0 6px;">${label}</div>`;
+  if (people.length === 0) {
+    return head + `<div class="empty-note" style="padding:14px 10px;">${t('note_td1_empty')}</div>`;
+  }
+  let rows = '';
+  let gR = 0, gB = 0;
+  people.forEach(a => {
+    let r = td1TotalsFor(a, dates);
+    let adj = adjKeys.reduce((s, k) => s + td1AdjFor(a.id, k.mondayStr, k.cut), 0);
+    let bal = r.total + adj;
+    gR += r.total; gB += bal;
+    let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
+    let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
+    let balCell = sign(bal) + bal.toLocaleString();
+    if (adj !== 0) balCell += `<div style="font-size:11px; color:#cbd3dd;">[${adj > 0 ? '+' : ''}${adj.toLocaleString()}]</div>`;
+    rows += `<tr><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td><td class="${cls(r.total)}">${sign(r.total)}${r.total.toLocaleString()}</td><td class="${cls(bal)}">${balCell}</td><td class="${cls(bal)}"><b>${sign(bal)}${bal.toLocaleString()}</b></td></tr>`;
+  });
+  rows += `<tr><td class="name-cell">${t('total_col')}</td><td class="${cls(gR)}"><b>${sign(gR)}${gR.toLocaleString()}</b></td><td class="${cls(gB)}"><b>${sign(gB)}${gB.toLocaleString()}</b></td><td class="${cls(gB)}"><b>${sign(gB)}${gB.toLocaleString()}</b></td></tr>`;
+  return head +
+    `<div class="rep-scroll"><table class="rep"><thead><tr><th>${t('col_name')}</th><th>${t('col_receivable')}</th><th>${t('note_td1_balance')}</th><th>${t('total_col')}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function renderNoteTd1Slip() {
+  let el = document.getElementById('noteTd1Slips');
+  if (!el) return;
+  document.getElementById('noteTd1ViewCutBtn').classList.toggle('active', noteTd1View === 'cut');
+  document.getElementById('noteTd1ViewWeekBtn').classList.toggle('active', noteTd1View === 'week');
+  let cuts = td1CutDates(noteWeekOffset);
+  let mondayStr = noteWeekKey();
+  let shortD = d => { let p = d.split('-'); return Number(p[1]) + '/' + Number(p[2]); };
+  let wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  let wdOf = ds => { let p = ds.split('-'); return wd[new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay()]; };
+  let monday = getMondayOfWeek(noteWeekOffset);
+  let dayAt = i => { let d = new Date(monday); d.setDate(d.getDate() + i); return fmtDate(d); };
+  if (noteTd1View === 'week') {
+    let weekDays = [dayAt(0), dayAt(1), dayAt(2), dayAt(3), dayAt(4), dayAt(5), dayAt(6)];
+    let range = wdOf(weekDays[0]) + ' ' + shortD(weekDays[0]) + ' ~ ' + wdOf(weekDays[6]) + ' ' + shortD(weekDays[6]);
+    el.innerHTML = noteTd1SlipTable(weekDays,
+      [{ mondayStr, cut: 'mid' }, { mondayStr, cut: 'end' }],
+      t('td1_view_week') + ' · ' + range);
+  } else {
+    let midRange = wdOf(cuts.midLabel[0]) + ' ' + shortD(cuts.midLabel[0]) + ' ~ ' + wdOf(cuts.midLabel[1]) + ' ' + shortD(cuts.midLabel[1]);
+    let endRange = wdOf(cuts.endLabel[0]) + ' ' + shortD(cuts.endLabel[0]) + ' ~ ' + wdOf(cuts.endLabel[1]) + ' ' + shortD(cuts.endLabel[1]);
+    el.innerHTML = noteTd1SlipTable(cuts.midweek,
+      [{ mondayStr, cut: 'mid' }], t('td1_midweek') + ' · ' + midRange)
+      + noteTd1SlipTable(cuts.weekend,
+      [{ mondayStr, cut: 'end' }], t('td1_weekend') + ' · ' + endRange);
+  }
 }
 
 // ---------- NOTE EDIT (long-press a row) ----------
