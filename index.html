@@ -54,6 +54,9 @@
   .agent-row:last-child { border-bottom: none; }
   .agent-row .saved { font-size: 11.5px; color: #8b94a3; margin-top: 2px; }
   .agent-row .chev { color: #5b6577; font-size: 16px; }
+  .agent-row .row-ctrl { display: flex; align-items: center; gap: 3px; }
+  .move-btn { background: #1f2937; border: 1px solid #374151; color: #d1d5db; font-size: 13px; line-height: 1; width: 26px; height: 26px; border-radius: 6px; cursor: pointer; padding: 0; }
+  .move-btn:disabled { opacity: .3; cursor: default; }
   .net-preview { background: #0a0e14; border: 1px solid #2a3341; border-radius: 6px; padding: 10px; margin-top: 12px; font-size: 13px; display: flex; justify-content: space-between; }
   .echo { font-size: 16px; font-weight: 700; color: #e8eaed; margin-top: 12px; text-align: center; }
   .rep-scroll { overflow-x: auto; border: 1px solid #1f2937; border-radius: 8px; }
@@ -690,14 +693,12 @@ let td1NoteSettled = {};
 let note = { balances: {}, settled: {} };
 let settings = { lang: 'my', pin: null };
 let lang = 'my';
-// အကန် (dealer) is ALWAYS listed below every ထိုးသား (player) —
-// when a new ထိုးသား is added, အကန် is pushed down below them.
+// People order is the STORED agents order (Pho Dec 10, v1.0.11 — the
+// entry list is reorderable with ↑/↓ arrows; a dealer CAN sit above a
+// player, so there is no players-first re-sort any more). Every list
+// (entry, 2D/3D Totals, Note, people) renders the stored order as-is.
 function sortedAgents() {
-  return agents.slice().sort((a, b) => {
-    let ak = a.type === 'akan' ? 1 : 0;
-    let bk = b.type === 'akan' ? 1 : 0;
-    return ak - bk;
-  });
+  return agents.slice();
 }
 // Same order for the 1D list: players first, dealers (အကန်) below.
 function sortedTd1People() {
@@ -1072,7 +1073,7 @@ function renderEntryList() {
     card.innerHTML = `<div class="empty-note">${entryMode === '1d' ? t('td1_entry_empty') : t('report_empty')}</div>`;
     return;
   }
-  card.innerHTML = list.map(a => {
+  card.innerHTML = list.map((a, i) => {
     let saved = '';
     if (entryMode === '2d') {
       let ex = entries.find(e => e.date === date && e.shift === currentShift && e.agentId === a.id);
@@ -1089,14 +1090,34 @@ function renderEntryList() {
     }
     let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
     let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
+    // ↑/↓ reorder (Pho Dec 10, v1.0.11): 2D/3D modes only — the 1D list
+    // is a separate array with no reorder. The buttons stop the tap
+    // from opening the entry form; top ↑ / bottom ↓ are disabled.
+    let arrows = entryMode === '1d' ? '' :
+      `<button class="move-btn" onclick="moveAgent('${a.id}', -1, event)" ${i === 0 ? 'disabled' : ''} aria-label="up">↑</button>` +
+      `<button class="move-btn" onclick="moveAgent('${a.id}', 1, event)" ${i === list.length - 1 ? 'disabled' : ''} aria-label="down">↓</button>`;
     return `<div class="agent-row" onclick="openAgentEntry('${a.id}')">
       <div>
         <div class="agent-name">${a.name} <span class="tag ${tagClass}">${typeLabel}</span></div>
         <div class="saved">${saved || t('not_entered')}</div>
       </div>
-      <div class="chev">›</div>
+      <div class="row-ctrl">${arrows}<div class="chev">›</div></div>
     </div>`;
   }).join('');
+}
+
+// Reorder the 2D/3D people list (Pho Dec 10, v1.0.11): an arrow tap
+// moves one person one step and saves immediately — the stored array
+// IS the order, so every list follows it. The tap never opens the
+// entry form (stopPropagation); out-of-range moves are no-ops.
+function moveAgent(id, dir, ev) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  let i = agents.findIndex(a => a.id === id);
+  let j = i + dir;
+  if (i < 0 || j < 0 || j >= agents.length) return;
+  let tmp = agents[i]; agents[i] = agents[j]; agents[j] = tmp;
+  saveAgentsList();
+  renderEntryList();
 }
 
 // ---------- PER-AGENT ENTRY ----------
