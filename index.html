@@ -93,6 +93,9 @@
   .reel-digit.dim { color: #2a3341; }
   .reel-comma { align-self: center; font-size: 17px; font-weight: 700; color: #f0b429; }
   .reel-hint { margin-top: 8px; font-size: 12px; color: #8b94a3; text-align: center; }
+  .field { margin-top: 14px; }
+  .field label { display: block; margin-bottom: 6px; font-size: 13px; color: #8b94a3; }
+  .field input[type=number] { width: 100%; padding: 10px; font-size: 18px; text-align: right; background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 8px; }
   .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 2px; border-bottom: 1px solid #1f2937; cursor: pointer; }
   .detail-row .d-label { font-size: 13.5px; font-weight: 700; }
   .detail-row .d-val { font-size: 13px; color: #cbd3dd; text-align: right; }
@@ -229,34 +232,33 @@
     <div class="card">
       <div class="agent-name" id="agentEntryName"></div>
       <div class="agent-meta" id="agentEntryMeta"></div>
-      <div style="display:none;">
-        <input type="number" id="aeBet">
-        <input type="number" id="aePayout">
-        <input type="number" id="aeBet3d">
-        <input type="number" id="aePayout3d">
-        <input type="number" id="aeTote3d">
-        <input type="number" id="aeAmt1d">
-      </div>
-      <div class="reel-field" id="reelFieldBet">
+      <div class="field" id="fieldBet">
         <label data-i18n="bet_label">ထိုးငွေ (Bet)</label>
-        <div class="reels amount-box" id="reels-bet"></div>
+        <input type="number" id="aeBet" inputmode="numeric" placeholder="0">
       </div>
-      <div class="reel-field" id="reelFieldPayout">
+      <div class="field" id="fieldPayout">
         <label data-i18n="payout_label">ပေါက်ငွေ (Hit Amt)</label>
-        <div class="reels amount-box" id="reels-payout"></div>
+        <input type="number" id="aePayout" inputmode="numeric" placeholder="0">
       </div>
-      <div class="reel-field" id="reelFieldTd1Amt" style="display:none;">
+      <div class="field" id="fieldBet3d" style="display:none;">
+        <label data-i18n="bet_label">ထိုးငွေ (Bet)</label>
+        <input type="number" id="aeBet3d" inputmode="numeric" placeholder="0">
+      </div>
+      <div class="field" id="fieldPayout3d" style="display:none;">
+        <label data-i18n="payout_label">ပေါက်ငွေ (Hit Amt)</label>
+        <input type="number" id="aePayout3d" inputmode="numeric" placeholder="0">
+      </div>
+      <div class="field" id="fieldTd1Amt" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
           <label data-i18n="td1_amt_label" style="margin-bottom:0;">ရစရာ (+) / ပေးစရာ (−)</label>
           <button class="btn btn-outline" id="td1AmtSignBtn" onclick="toggleTd1AmtSign()" style="padding:4px 16px; font-size:18px; font-weight:700; line-height:1;">+</button>
         </div>
-        <div class="reels amount-box" id="reels-td1amt"></div>
+        <input type="number" id="aeAmt1d" inputmode="numeric" placeholder="0">
       </div>
-      <div class="reel-field" id="reelFieldTote" style="display:none;">
+      <div class="field" id="fieldTote" style="display:none;">
         <label data-i18n="tote_label">တွဒ်</label>
-        <div class="reels amount-box" id="reels-tote"></div>
+        <input type="number" id="aeTote3d" inputmode="numeric" placeholder="0">
       </div>
-      <div class="reel-hint" data-i18n="reel_hint">ဂဏန်းကို အပေါ်/အောက် ပွတ်ဆွဲပါ · အပေါ်နှိပ်ရင် +1 · အောက်နှိပ်ရင် −1</div>
       <div class="echo" id="aeEcho"></div>
       <div class="net-preview">
         <span data-i18n="net_label">အချုပ် (Net)</span>
@@ -1080,14 +1082,12 @@ function renderEntryList() {
 
 // ---------- PER-AGENT ENTRY ----------
 // 1D amount sign: + = ရစရာ (Pho receives), − = ပေးစရာ (Pho pays).
-// The reels hold the MAGNITUDE; the sign button holds the direction
-// (same pattern as the Note balance sign toggle). The hidden input
-// aeAmt1d always holds the SIGNED amount.
+// The plain input holds the MAGNITUDE; the sign button holds the direction
+// (same pattern as the Note balance sign toggle). The signed amount is
+// td1AmtSign * |aeAmt1d| — computed in updateAeNet / saveAgentEntry.
 let td1AmtSign = 1;
 function toggleTd1AmtSign() {
   td1AmtSign = -td1AmtSign;
-  let cur = Number(document.getElementById('aeAmt1d').value) || 0;
-  if (cur !== 0) document.getElementById('aeAmt1d').value = -cur;
   paintTd1AmtSignBtn();
   updateAeNet();
 }
@@ -1108,12 +1108,15 @@ function openAgentEntry(id) {
   document.getElementById('agentEntryMeta').textContent = typeLabel;
   let is2d = entryMode === '2d';
   let is1d = entryMode === '1d';
-  // 1D mode shows ONLY the single-amount reel (no bet/payout reels);
-  // 2D/3D modes show bet/payout (+ tote for 3D) and hide the 1D reel.
-  document.getElementById('reelFieldBet').style.display = is1d ? 'none' : 'block';
-  document.getElementById('reelFieldPayout').style.display = is1d ? 'none' : 'block';
-  document.getElementById('reelFieldTd1Amt').style.display = is1d ? 'block' : 'none';
-  document.getElementById('reelFieldTote').style.display = entryMode === '3d' ? 'block' : 'none';
+  // Plain inputs: 2D shows Bet/Payout, 3D shows Bet/Payout/Tote (own inputs),
+  // 1D shows ONLY the single-amount input.
+  let is3d = entryMode === '3d';
+  document.getElementById('fieldBet').style.display = is2d ? 'block' : 'none';
+  document.getElementById('fieldPayout').style.display = is2d ? 'block' : 'none';
+  document.getElementById('fieldBet3d').style.display = is3d ? 'block' : 'none';
+  document.getElementById('fieldPayout3d').style.display = is3d ? 'block' : 'none';
+  document.getElementById('fieldTd1Amt').style.display = is1d ? 'block' : 'none';
+  document.getElementById('fieldTote').style.display = is3d ? 'block' : 'none';
   if (is2d) {
     let ex = entries.find(e => e.date === date && e.shift === currentShift && e.agentId === id);
     document.getElementById('aeBet').value = ex ? ex.bet : '';
@@ -1122,7 +1125,7 @@ function openAgentEntry(id) {
     let ex = td1Entries.find(e => e.date === date && e.agentId === id);
     let amt = ex ? td1AmtOf(ex, a.type) : 0;
     td1AmtSign = amt < 0 ? -1 : 1;
-    document.getElementById('aeAmt1d').value = ex ? amt : '';
+    document.getElementById('aeAmt1d').value = ex ? Math.abs(amt) : '';
     paintTd1AmtSignBtn();
   } else {
     let ex = td3Entries.find(e => e.date === date && e.agentId === id);
@@ -1132,7 +1135,6 @@ function openAgentEntry(id) {
   }
   updateAeNet();
   showScreen('agent-entry');
-  syncReelsFromInputs();
 }
 function updateAeNet() {
   let a = entryPerson(selectedAgentId);
@@ -1146,9 +1148,9 @@ function updateAeNet() {
     net = netFor(a, bet, payout);
     echo = t('echo_bet') + bet.toLocaleString() + t('echo_hit') + payout.toLocaleString();
   } else if (entryMode === '1d') {
-    // Single signed amount — the hidden input holds the signed value;
-    // the sign toggle and the reels keep it in sync.
-    let amt = Number(document.getElementById('aeAmt1d').value) || 0;
+    // Single signed amount — the plain input holds the MAGNITUDE;
+    // the sign button (td1AmtSign) holds the direction.
+    let amt = td1AmtSign * (Math.abs(Number(document.getElementById('aeAmt1d').value)) || 0);
     net = amt;
     echo = (amt >= 0 ? t('td1_receive') : t('td1_pay')) + ' ' + sign(amt) + amt.toLocaleString();
   } else {
@@ -1177,7 +1179,7 @@ function saveAgentEntry() {
     }
     saveEntriesList(entries);
   } else if (entryMode === '1d') {
-    let amt = Number(document.getElementById('aeAmt1d').value) || 0;
+    let amt = td1AmtSign * (Math.abs(Number(document.getElementById('aeAmt1d').value)) || 0);
     let idx = td1Entries.findIndex(e => e.date === date && e.agentId === a.id);
     if (amt === 0) { if (idx >= 0) td1Entries.splice(idx, 1); }
     else {
@@ -2351,9 +2353,11 @@ function saveNoteEdit() {
 }
 
 // ---------- JACKPOT REELS (slot-machine digit entry, no keyboard) ----------
+// Now used ONLY by the Note balance edit sheet — the per-agent entry screen
+// uses plain keyboard inputs (Pho Dec 10 2026, v1.0.9).
 const REEL_H = 40;
-const REEL_COUNT = { bet: 8, payout: 8, tote: 8, notebal: 8, td1amt: 8 };
-const REEL_FIELDS = ['bet', 'payout', 'tote', 'notebal', 'td1amt'];
+const REEL_COUNT = { notebal: 8 };
+const REEL_FIELDS = ['notebal'];
 const reelEls = {};
 function buildReels() {
   REEL_FIELDS.forEach(f => {
@@ -2402,44 +2406,6 @@ function reelsValue(f) {
 function setReelDigit(strip, d) {
   strip.scrollTop = d * REEL_H;
 }
-function syncReelsFromInputs() {
-  let map = entryMode === '2d'
-    ? { bet: 'aeBet', payout: 'aePayout' }
-    : entryMode === '1d'
-    ? { td1amt: 'aeAmt1d' }
-    : { bet: 'aeBet3d', payout: 'aePayout3d', tote: 'aeTote3d' };
-  Object.keys(map).forEach(f => {
-    // Reels show the MAGNITUDE; the sign lives in the hidden input's
-    // sign (1D amount) or the sign toggle (Note balance).
-    let val = Math.abs(Number(document.getElementById(map[f]).value) || 0);
-    let strips = reelEls[f] || [];
-    let n = strips.length;
-    for (let i = 0; i < n; i++) {
-      let place = Math.pow(10, n - 1 - i);
-      let d = Math.floor(val / place) % 10;
-      setReelDigit(strips[i], d);
-    }
-    paintReels(f);
-  });
-  updateAeNet();
-}
-function syncInputsFromReels() {
-  let map = entryMode === '2d'
-    ? { bet: 'aeBet', payout: 'aePayout' }
-    : entryMode === '1d'
-    ? { td1amt: 'aeAmt1d' }
-    : { bet: 'aeBet3d', payout: 'aePayout3d', tote: 'aeTote3d' };
-  Object.keys(map).forEach(f => {
-    document.getElementById(map[f]).value = reelsValue(f);
-    paintReels(f);
-  });
-  // 1D reels hold the MAGNITUDE — apply the sign button's direction so
-  // the hidden input always holds the signed amount.
-  if (entryMode === '1d') {
-    document.getElementById('aeAmt1d').value = td1AmtSign * reelsValue('td1amt');
-  }
-  updateAeNet();
-}
 function paintReels(f) {
   let strips = reelEls[f] || [];
   let val = reelsValue(f);
@@ -2457,7 +2423,6 @@ function onReelScroll(strip) {
   clearTimeout(reelTimer);
   reelTimer = setTimeout(() => {
     strip.scrollTop = reelDigitAt(strip) * REEL_H;
-    syncInputsFromReels();
     if (noteEditAgentId) syncNoteBalFromReels();
   }, 120);
 }
@@ -2469,7 +2434,6 @@ function onReelTap(strip, e) {
   if (y < REEL_H / 2) d = Math.min(9, d + 1);
   else d = Math.max(0, d - 1);
   setReelDigit(strip, d);
-  syncInputsFromReels();
   if (noteEditAgentId) syncNoteBalFromReels();
 }
 
