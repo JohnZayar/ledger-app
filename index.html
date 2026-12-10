@@ -49,6 +49,7 @@
   .shift-toggle { display: flex; background: #0a0e14; border: 1px solid #2a3341; border-radius: 6px; overflow: hidden; }
   .shift-toggle button { flex: 1; background: none; border: none; color: #8b94a3; padding: 9px 0; font-size: 13px; font-weight: 600; cursor: pointer; }
   .shift-toggle button.active { background: #f0b429; color: #10151f; }
+  #adminRowToggle.active { background: #f0b429; color: #10151f; border-color: #f0b429; }
   .agent-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; border-bottom: 1px solid #1f2937; cursor: pointer; }
   .agent-row:last-child { border-bottom: none; }
   .agent-row .saved { font-size: 11.5px; color: #8b94a3; margin-top: 2px; }
@@ -273,6 +274,7 @@
     <div class="screen-head">
       <button class="back-btn" onclick="goBack()">‹ <span data-i18n="back_home">ပင်မ</span></button>
       <h2 data-i18n="report_title">2D ချုပ် — အပတ်ချုပ်</h2>
+      <button class="btn btn-outline" id="adminRowToggle" onclick="toggleAdminRow()" style="margin-left:auto; padding:6px 12px; font-size:13px;">Admin</button>
     </div>
     <div class="card card-tight">
       <div class="weeknav">
@@ -610,6 +612,23 @@
     <div class="actions">
       <button class="btn btn-outline btn-block" id="pinRemoveBtn" onclick="pinRemoveStart()" style="display:none;">ပက်ဝက် ဖြုတ်မယ်</button>
       <button class="btn btn-outline btn-block" onclick="closePinModal()" data-i18n="cancel_btn">ပယ်ဖျက်</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin comm editor (tap the Admin row on the 2D Total screen) -->
+<div class="modal-bg" id="adminCommModalBg">
+  <div class="modal">
+    <h2>Admin ကော်</h2>
+    <div class="agent-meta" style="font-size:13px; color:#cbd3dd;">Admin အတန်း ကော်မရှင် % — ထိရင် ပြင်လို့ရတယ်</div>
+    <div class="reel-field">
+      <label>ကော် %</label>
+      <input type="number" id="adminCommInput" inputmode="numeric" min="0" max="100" style="width:100%; padding:10px; font-size:18px; text-align:right; background:#0f172a; color:#fff; border:1px solid #334155; border-radius:8px;" oninput="updateAdminCommEcho()">
+    </div>
+    <div class="echo" id="adminCommEcho"></div>
+    <div class="actions">
+      <button class="btn btn-outline btn-block" onclick="closeAdminCommModal()">ပယ်ဖျက်</button>
+      <button class="btn btn-gold btn-block" onclick="saveAdminComm()">💾 သိမ်းမည်</button>
     </div>
   </div>
 </div>
@@ -1217,7 +1236,70 @@ function changeWeek(delta) {
   weekOffset += delta;
   renderReport();
 }
+// ---------- ADMIN ROW (Pho Dec 10 2026, v1.0.10 REWORK #2 — FINAL) ----------
+// Toggle in the 2D Total top bar. OFF = table exactly as v1.0.9
+// (rows show Pho's nets via netFor(), header = sum of rows).
+// ON = the table switches perspective — "ကိုယ်က Total ပဲ" (Pho himself
+// is ONLY the Total); Admin is NOT Pho, Admin is one separate hedge
+// bookie with his own record. EVERY person row shows that person's OWN
+// net = −netFor(...) (bettor own = −(bet−comm) + hit×rate; dealer own =
+// (bet−comm) − hit×rate). Day cells (Bet over Hit) are RAW values,
+// unchanged — only the Total column flips sign. Header totals while ON
+// = Pho's overall = −(sum of ALL displayed rows including Admin).
+// Admin row (ON only, last row below dealers):
+//   adminBet[day] = bettors' Bet sum − dealers' Bet sum.
+//   adminHit[day] = dealers' Hit sum − bettors' Hit sum (bettor hit −,
+//   dealer hit + — the hit FLIPS).
+//   adminNet[day] (Admin's OWN net) = (adminBet − adminBet×comm%)
+//   + adminHit × 80 — the hit ADDS; do NOT use netFor() for Admin.
+//   Admin Total = sum of adminNet[day].
+// Admin comm: default 15%, stored in localStorage, editable by tapping
+// the Admin row (Pho: "Admin ကော်က ထိရင်ပြင်ထည့်လို့ရမယ်"). The
+// earlier "25%" is superseded — his examples + latest word say 15%.
+// (Formula B — display-only Admin — and the bet-difference dealer-shape
+// rework — Admin net = −Admin bet × (1 − comm%), no hit — were both
+// WRONG per Pho Dec 10 19:34–19:49 and are replaced by this.
+// Pho Dec 10 19:48–19:49 "ကိုက်ပြီ" — the final formula matches.)
+const ADMIN_ROW_KEY = 'ledger_admin_row';
+const ADMIN_COMM_KEY = 'ledger_admin_comm';
+function adminRowOn() { try { return localStorage.getItem(ADMIN_ROW_KEY) === '1'; } catch (e) { return false; } }
+function toggleAdminRow() {
+  try { localStorage.setItem(ADMIN_ROW_KEY, adminRowOn() ? '0' : '1'); } catch (e) {}
+  renderReport();
+}
+function adminComm() {
+  try {
+    let v = parseFloat(localStorage.getItem(ADMIN_COMM_KEY));
+    if (isFinite(v) && v >= 0 && v <= 100) return v;
+  } catch (e) {}
+  return 15;
+}
+function openAdminCommEdit() {
+  let inp = document.getElementById('adminCommInput');
+  if (inp) inp.value = adminComm();
+  updateAdminCommEcho();
+  document.getElementById('adminCommModalBg').classList.add('show');
+}
+function closeAdminCommModal() { document.getElementById('adminCommModalBg').classList.remove('show'); }
+function updateAdminCommEcho() {
+  let el = document.getElementById('adminCommEcho');
+  let inp = document.getElementById('adminCommInput');
+  if (!el || !inp) return;
+  let v = parseFloat(inp.value);
+  el.textContent = (isFinite(v) && v >= 0 && v <= 100) ? ('ကော် ' + v + '%') : '❌ 0–100 % ရိုက်ပါ';
+}
+function saveAdminComm() {
+  let inp = document.getElementById('adminCommInput');
+  let v = inp ? parseFloat(inp.value) : NaN;
+  if (!isFinite(v) || v < 0 || v > 100) { updateAdminCommEcho(); return; }
+  try { localStorage.setItem(ADMIN_COMM_KEY, String(v)); } catch (e) {}
+  closeAdminCommModal();
+  renderReport();
+}
 function renderReport() {
+  // Admin toggle button always reflects the stored state.
+  let adminBtn = document.getElementById('adminRowToggle');
+  if (adminBtn) adminBtn.classList.toggle('active', adminRowOn());
   let monday = getMondayOfWeek(weekOffset);
   let dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
   let dayDates = dayNames.map((_, i) => {
@@ -1235,16 +1317,40 @@ function renderReport() {
     return;
   }
   emptyEl.style.display = 'none';
-  let dailyTotals = dayDates.map(date => {
+  let playersBetDaily = [0, 0, 0, 0, 0];
+  let dealersBetDaily = [0, 0, 0, 0, 0];
+  let playersHitDaily = [0, 0, 0, 0, 0];
+  let dealersHitDaily = [0, 0, 0, 0, 0];
+  let dailyTotals = dayDates.map((date, di) => {
     let sum = 0;
     agents.forEach(a => {
       let dayEntries = entries.filter(e => e.date === date && e.agentId === a.id);
       let bet = dayEntries.reduce((s, e) => s + e.bet, 0);
       let payout = dayEntries.reduce((s, e) => s + e.payout, 0);
-      sum += netFor(a, bet, payout);
+      let n = netFor(a, bet, payout);
+      sum += n;
+      if (a.type === 'akan') { dealersBetDaily[di] += bet; dealersHitDaily[di] += payout; }
+      else { playersBetDaily[di] += bet; playersHitDaily[di] += payout; }
     });
     return sum;
   });
+  // Admin row (ON only), own-net formula — the hit ADDS. Header while ON
+  // = Pho's overall = Pho-nets sum − Admin net (displayed rows are
+  // negated, so −(displayed sum) = dailyTotals − adminNet).
+  let adminBetDaily = [0, 0, 0, 0, 0];
+  let adminHitDaily = [0, 0, 0, 0, 0];
+  let adminNetDaily = [0, 0, 0, 0, 0];
+  let adminTotal = 0;
+  if (adminRowOn()) {
+    let comm = adminComm();
+    for (let i = 0; i < 5; i++) {
+      adminBetDaily[i] = playersBetDaily[i] - dealersBetDaily[i];
+      adminHitDaily[i] = dealersHitDaily[i] - playersHitDaily[i];
+      adminNetDaily[i] = Math.round(adminBetDaily[i] * (1 - comm / 100) + adminHitDaily[i] * 80);
+      dailyTotals[i] -= adminNetDaily[i];
+    }
+    adminTotal = adminNetDaily.reduce((s, v) => s + v, 0);
+  }
   let weekGrandTotal = dailyTotals.reduce((s, v) => s + v, 0);
   let html = '<thead><tr><th>' + t('col_name') + '</th>';
   dayNames.forEach((day, i) => {
@@ -1265,8 +1371,23 @@ function renderReport() {
     }).join('');
     let typeLabel = a.type === 'akan' ? t('akan_tag') : t('user_tag');
     let tagClass = a.type === 'akan' ? 'tag-akan' : 'tag-user';
-    html += `<tr><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td>${cells}<td class="${cls(rowNet)}">${sign(rowNet)}${rowNet.toLocaleString()}</td></tr>`;
+    // While the Admin toggle is ON the table switches perspective: each
+    // row shows that person's OWN net = −netFor(...) (day cells stay
+    // raw Bet/Hit — only the Total column flips).
+    let shownNet = adminRowOn() ? -rowNet : rowNet;
+    html += `<tr><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td>${cells}<td class="${cls(shownNet)}">${sign(shownNet)}${shownNet.toLocaleString()}</td></tr>`;
   });
+  if (adminRowOn()) {
+    // Day cell shows Admin bet on top, Admin hit below (hit can be
+    // negative — dealers' Hit − bettors' Hit — and shows its minus
+    // sign); '-' when no entries at all that day. Tap the row to edit
+    // the Admin comm %. Total cell shows the Admin own net.
+    let adminCells = dayDates.map((date, i) => {
+      if (!entries.some(e => e.date === date)) return '<td class="bp-cell">-</td>';
+      return `<td class="bp-cell"><span class="bp-bet">${adminBetDaily[i].toLocaleString()}</span><span class="bp-pay">${adminHitDaily[i].toLocaleString()}</span></td>`;
+    }).join('');
+    html += `<tr onclick="openAdminCommEdit()" style="cursor:pointer;"><td class="name-cell">Admin <span style="font-size:10px;color:#8b94a3;">${adminComm()}%</span></td>${adminCells}<td class="${cls(adminTotal)}">${sign(adminTotal)}${adminTotal.toLocaleString()}</td></tr>`;
+  }
   html += '</tbody>';
   document.getElementById('repTable').innerHTML = html;
 }
