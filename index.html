@@ -860,6 +860,7 @@ const STR = {
     comm3d_label: 'ကော်% (3D)', rate3d_label: 'အဆ (ပေါက်ချေး)', tote_fixed: 'တွဒ်ဆ (Tote) — 10 ဆ ပုံသေ',
     cancel_btn: 'ပယ်ဖျက်', close_btn: 'ပိတ်မည်',
     col_name: 'အမည်', col_bet: 'ထိုးငွေ', col_payout: 'ပေါက်', col_tote: 'တွဒ်', col_net: 'အကျန်', col_balance: 'အကျန်',
+    col_bet_week: 'တက်ငွေ', col_pay_week: 'အပေါက်',
     total_col: 'Total', grand_total: 'စုစုပေါင်း', not_entered: 'မရိုက်ရသေးပါ',
     echo_bet: 'ထိုးငွေ ', echo_hit: ' · ပေါက် ', echo_tote: ' · တွဒ် ',
     toast_saved: '✅ သိမ်းပြီးပါပြီ', toast_deleted: '🗑️ ဖျက်ပြီးပါပြီ',
@@ -923,6 +924,7 @@ const STR = {
     comm3d_label: 'Commission % (3D)', rate3d_label: 'Payout × (3D)', tote_fixed: 'Tote — fixed ×10',
     cancel_btn: 'Cancel', close_btn: 'Close',
     col_name: 'Name', col_bet: 'Bet', col_payout: 'Hit', col_tote: 'Tote', col_net: 'Net', col_balance: 'Adj.',
+    col_bet_week: 'Bet total', col_pay_week: 'Hit total',
     total_col: 'Total', grand_total: 'Grand total', not_entered: 'Not entered yet',
     echo_bet: 'Bet ', echo_hit: ' · Hit ', echo_tote: ' · Tote ',
     toast_saved: '✅ Saved', toast_deleted: '🗑️ Deleted',
@@ -1464,13 +1466,20 @@ function renderReport() {
     let v = dailyTotals[i];
     html += `<th>${day}<br><span class="${cls(v)}" style="font-size:10.5px;">${sign(v)}${v.toLocaleString()}</span></th>`;
   });
+  // Week sums per person (Pho Dec 11, v1.0.13): တက်ငွေ + အပေါက် columns
+  // before Total — the whole week's bet total and hit total per person.
+  html += `<th>${t('col_bet_week')}</th><th>${t('col_pay_week')}</th>`;
   html += `<th>${t('total_col')}<br><span class="${cls(weekGrandTotal)}" style="font-size:10.5px;">${sign(weekGrandTotal)}${weekGrandTotal.toLocaleString()}</span></th></tr></thead><tbody>`;
   sortedAgents().forEach(a => {
     let rowNet = 0;
+    let weekBet = 0;
+    let weekPay = 0;
     let cells = dayDates.map(date => {
       let dayEntries = entries.filter(e => e.date === date && e.agentId === a.id);
       let bet = dayEntries.reduce((s, e) => s + e.bet, 0);
       let payout = dayEntries.reduce((s, e) => s + e.payout, 0);
+      weekBet += bet;
+      weekPay += payout;
       rowNet += netFor(a, bet, payout);
       let lp = `onpointerdown="lpStart(event, 'cell', '${a.id}', '${date}')" onpointermove="lpMove(event)" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false"`;
       if (bet === 0 && payout === 0) return `<td class="bp-cell tap-cell" onclick="showDayDetail('${a.id}', '${date}')" ${lp}>-</td>`;
@@ -1482,7 +1491,7 @@ function renderReport() {
     // row shows that person's OWN net = −netFor(...) (day cells stay
     // raw Bet/Hit — only the Total column flips).
     let shownNet = adminRowOn() ? -rowNet : rowNet;
-    html += `<tr><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td>${cells}<td class="${cls(shownNet)}">${sign(shownNet)}${shownNet.toLocaleString()}</td></tr>`;
+    html += `<tr><td class="name-cell">${a.name} <span class="tag ${tagClass}" style="font-size:9px;">${typeLabel}</span></td>${cells}<td style="color:#d4af37;font-weight:700;">${weekBet.toLocaleString()}</td><td style="color:#d4af37;font-weight:700;">${weekPay.toLocaleString()}</td><td class="${cls(shownNet)}">${sign(shownNet)}${shownNet.toLocaleString()}</td></tr>`;
   });
   if (adminRowOn()) {
     // Day cell shows Admin bet on top, Admin hit below (hit can be
@@ -1493,7 +1502,9 @@ function renderReport() {
       if (!entries.some(e => e.date === date)) return '<td class="bp-cell">-</td>';
       return `<td class="bp-cell"><span class="bp-bet">${adminBetDaily[i].toLocaleString()}</span><span class="bp-pay">${adminHitDaily[i].toLocaleString()}</span></td>`;
     }).join('');
-    html += `<tr onclick="openAdminCommEdit()" style="cursor:pointer;"><td class="name-cell">Admin <span style="font-size:10px;color:#8b94a3;">${adminComm()}%</span></td>${adminCells}<td class="${cls(adminTotal)}">${sign(adminTotal)}${adminTotal.toLocaleString()}</td></tr>`;
+    let adminWeekBet = adminBetDaily.reduce((s, v) => s + v, 0);
+    let adminWeekPay = adminHitDaily.reduce((s, v) => s + v, 0);
+    html += `<tr onclick="openAdminCommEdit()" style="cursor:pointer;"><td class="name-cell">Admin <span style="font-size:10px;color:#8b94a3;">${adminComm()}%</span></td>${adminCells}<td style="color:#d4af37;font-weight:700;">${adminWeekBet.toLocaleString()}</td><td style="color:#d4af37;font-weight:700;">${adminWeekPay.toLocaleString()}</td><td class="${cls(adminTotal)}">${sign(adminTotal)}${adminTotal.toLocaleString()}</td></tr>`;
   }
   html += '</tbody>';
   document.getElementById('repTable').innerHTML = html;
