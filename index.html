@@ -35,6 +35,21 @@
   .home-btn .hb-icon { font-size: 28px; display: block; margin-bottom: 8px; }
   .home-btn .hb-title { font-size: 17px; font-weight: 700; color: #f0b429; }
   .home-btn .hb-sub { font-size: 11px; color: #8b94a3; margin-top: 4px; }
+  /* Home Total cards show/hide (Pho Dec 11, v1.0.12): eye button in the
+     header + dropdown panel with 3 independent toggles (1D/2D/3D). */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  header .head-titles { flex: 1; min-width: 0; }
+  #homeEyeBtn { flex: none; width: 44px; height: 44px; border: 2px solid #f0b429; border-radius: 12px; background: none; color: #f0b429; font-size: 22px; line-height: 1; cursor: pointer; padding: 0; }
+  .ht-panel { background: #1e293b; border: 1px solid #2a3341; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .ht-panel[hidden] { display: none; }
+  .ht-title { color: #f0b429; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .ht-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 2px; cursor: pointer; }
+  .ht-row + .ht-row { border-top: 1px solid #2a3341; }
+  .ht-row span { font-size: 15px; font-weight: 700; }
+  .ht-switch { flex: none; width: 46px; height: 26px; border-radius: 13px; background: #475569; border: none; position: relative; cursor: pointer; padding: 0; }
+  .ht-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+  .ht-switch.on { background: #f0b429; }
+  .ht-switch.on::after { left: 23px; }
   .agent-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #1f2937; }
   .agent-item:last-child { border-bottom: none; }
   .agent-name { font-weight: 700; font-size: 15px; }
@@ -143,31 +158,51 @@
 <div id="gate"><div class="gate-card"><h2>📒 စာရင်းချုပ် <span class="g">LEDGER</span></h2><div class="gate-sub">စစ်နေတယ်…</div></div></div>
 
 <header>
-  <h1>📒 <span data-i18n="app_title">စာရင်းချုပ် Ledger</span></h1>
-  <div class="sub"><span data-i18n="app_sub">2D / 3D စာရင်းကိုင်</span></div>
+  <div class="head-titles">
+    <h1>📒 <span data-i18n="app_title">စာရင်းချုပ် Ledger</span></h1>
+    <div class="sub"><span data-i18n="app_sub">2D / 3D စာရင်းကိုင်</span></div>
+  </div>
+  <button type="button" id="homeEyeBtn" aria-label="ချုပ် ပြရန် / ဖျောက်ရန်" onclick="event.stopPropagation(); toggleHomeTotalsPanel();">👁️</button>
 </header>
 
 <main>
 
   <!-- HOME -->
   <div id="screen-home" class="screen active">
+    <!-- Home Total cards show/hide (Pho Dec 11, v1.0.12): eye button in the
+         header opens this panel; 3 independent toggles, one at a time. -->
+    <div id="homeTotalsPanel" class="ht-panel" hidden>
+      <div class="ht-title" data-i18n="home_totals_title">ချုပ် ပြရန် / ဖျောက်ရန်</div>
+      <div class="ht-row" onclick="toggleHomeTotal('1d')">
+        <span data-i18n="home_1d">1D ချုပ်</span>
+        <button type="button" class="ht-switch" id="htSwitch1d" aria-label="1D ချုပ်" onclick="event.stopPropagation(); toggleHomeTotal('1d')"></button>
+      </div>
+      <div class="ht-row" onclick="toggleHomeTotal('2d')">
+        <span data-i18n="home_2d">2D ချုပ်</span>
+        <button type="button" class="ht-switch" id="htSwitch2d" aria-label="2D ချုပ်" onclick="event.stopPropagation(); toggleHomeTotal('2d')"></button>
+      </div>
+      <div class="ht-row" onclick="toggleHomeTotal('3d')">
+        <span data-i18n="home_3d">3D ချုပ်</span>
+        <button type="button" class="ht-switch" id="htSwitch3d" aria-label="3D ချုပ်" onclick="event.stopPropagation(); toggleHomeTotal('3d')"></button>
+      </div>
+    </div>
     <div class="home-grid">
       <div class="home-btn" onclick="showScreen('entry')">
         <span class="hb-icon">✏️</span>
         <div class="hb-title" data-i18n="home_entry">စာရင်းသွင်း</div>
         <div class="hb-sub" data-i18n="home_entry_sub">ထိုးငွေ · ပေါက်ငွေ ရိုက်ရန်</div>
       </div>
-      <div class="home-btn" onclick="showScreen('2dtotal')">
+      <div class="home-btn" id="homeCard2d" onclick="showScreen('2dtotal')">
         <span class="hb-icon">📊</span>
         <div class="hb-title" data-i18n="home_2d">2D ချုပ်</div>
         <div class="hb-sub" data-i18n="home_2d_sub">2D Total · အပတ်ချုပ်</div>
       </div>
-      <div class="home-btn" onclick="showScreen('3dtotal')">
+      <div class="home-btn" id="homeCard3d" onclick="showScreen('3dtotal')">
         <span class="hb-icon">📈</span>
         <div class="hb-title" data-i18n="home_3d">3D ချုပ်</div>
         <div class="hb-sub" data-i18n="home_3d_sub">3D Total · 1 ရက် / 16 ရက်</div>
       </div>
-      <div class="home-btn" onclick="showScreen('1dtotal')">
+      <div class="home-btn" id="homeCard1d" onclick="showScreen('1dtotal')">
         <span class="hb-icon">⚽</span>
         <div class="hb-title" data-i18n="home_1d">1D ချုပ်</div>
         <div class="hb-sub" data-i18n="home_1d_sub">1D Total · ဘောပွဲ</div>
@@ -796,6 +831,7 @@ const STR = {
     home_agents: 'အကောင့်များ', home_agents_sub: 'Accounts · ထိုးသား / အကန်',
     home_note: 'Note', home_note_sub: 'စုစုပေါင်း · လက်ကျန်',
     home_setting: 'Setting', home_setting_sub: 'Reset · ဘာသာ · ပက်ဝက်',
+    home_totals_title: 'ချုပ် ပြရန် / ဖျောက်ရန်',
     back_home: 'ပင်မ', back_list: 'စာရင်း',
     entry_title: 'စာရင်းသွင်း', type_label: 'အမျိုးအစား', date_label: 'ရက်စွဲ', shift_label: 'ပွဲစဉ်',
     morning: 'မနက်', evening: 'ည', entry_hint: 'အကောင့်ကို နှိပ်ပြီး သီးခြား ရိုက်ပါ',
@@ -858,6 +894,7 @@ const STR = {
     home_agents: 'Accounts', home_agents_sub: 'Players / Dealer',
     home_note: 'Note', home_note_sub: 'Totals · Balances',
     home_setting: 'Setting', home_setting_sub: 'Reset · Language · PIN',
+    home_totals_title: 'Show / hide Totals',
     back_home: 'Home', back_list: 'List',
     entry_title: 'Entry', type_label: 'Type', date_label: 'Date', shift_label: 'Shift',
     morning: 'Morning', evening: 'Evening', entry_hint: 'Tap an account to enter',
@@ -945,6 +982,7 @@ function showScreen(id) {
   if (id === 'agents') renderAgentList();
   if (id === 'note') renderNote();
   if (id === 'setting') renderSettings();
+  syncHomeEye();
   window.scrollTo(0, 0);
 }
 function goBack() {
@@ -960,7 +998,55 @@ function goBack() {
   if (prev === 'agents') renderAgentList();
   if (prev === 'note') renderNote();
   if (prev === 'setting') renderSettings();
+  syncHomeEye();
   window.scrollTo(0, 0);
+}
+
+// ---------- HOME TOTAL CARDS show/hide (Pho Dec 11 2026, v1.0.12) ----------
+// Eye button in the header opens a panel with 3 INDEPENDENT toggles
+// (1D / 2D / 3D — one at a time, NO master switch: "တခါဖွင့် ၃ခုလုံးမဟုတ်ဘူး").
+// Each toggle shows/hides ONLY its own Home card; the other Home cards
+// (စာရင်းသွင်း, အကောင့်များ, Note, Setting) are never hidden.
+// Default: all three Total cards HIDDEN; each state persists in localStorage.
+const HOME_TOTALS_KEY = 'ledger_home_totals';
+function homeTotalsState() {
+  try {
+    let s = JSON.parse(localStorage.getItem(HOME_TOTALS_KEY) || '{}');
+    return { '1d': s['1d'] === true, '2d': s['2d'] === true, '3d': s['3d'] === true };
+  } catch (e) { return { '1d': false, '2d': false, '3d': false }; }
+}
+function homeTotalOn(k) { return homeTotalsState()[k] === true; }
+function toggleHomeTotal(k) {
+  let s = homeTotalsState();
+  s[k] = !s[k];
+  try { localStorage.setItem(HOME_TOTALS_KEY, JSON.stringify(s)); } catch (e) {}
+  applyHomeTotals();
+}
+function applyHomeTotals() {
+  let s = homeTotalsState();
+  let map = { '1d': 'homeCard1d', '2d': 'homeCard2d', '3d': 'homeCard3d' };
+  Object.keys(map).forEach(function (k) {
+    let el = document.getElementById(map[k]);
+    if (el) el.style.display = s[k] ? '' : 'none';
+    let sw = document.getElementById('htSwitch' + k);
+    if (sw) {
+      sw.classList.toggle('on', !!s[k]);
+      sw.setAttribute('aria-checked', s[k] ? 'true' : 'false');
+    }
+  });
+}
+function toggleHomeTotalsPanel() {
+  let p = document.getElementById('homeTotalsPanel');
+  if (p) p.hidden = !p.hidden;
+}
+function closeHomeTotalsPanel() {
+  let p = document.getElementById('homeTotalsPanel');
+  if (p) p.hidden = true;
+}
+function syncHomeEye() {
+  let b = document.getElementById('homeEyeBtn');
+  if (b) b.style.display = (currentScreen === 'home') ? '' : 'none';
+  if (currentScreen !== 'home') closeHomeTotalsPanel();
 }
 
 // ---------- date helpers ----------
@@ -2764,6 +2850,15 @@ function forgotPin() {
   setShift(currentShift);
   setEntryMode('2d');
   applyLang();
+  applyHomeTotals();
+  syncHomeEye();
+  // Tap outside the Home Totals panel closes it (eye button stops propagation).
+  document.addEventListener('click', function (ev) {
+    let p = document.getElementById('homeTotalsPanel');
+    if (!p || p.hidden) return;
+    if (ev.target && ev.target.closest && (ev.target.closest('#homeTotalsPanel') || ev.target.closest('#homeEyeBtn'))) return;
+    p.hidden = true;
+  });
   checkLock();
 })();
 
