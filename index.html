@@ -245,7 +245,7 @@
       <div class="row">
         <div style="flex:1;">
           <label data-i18n="date_label">ရက်စွဲ</label>
-          <input type="date" id="entryDate">
+          <input type="date" id="entryDate" autocomplete="off">
         </div>
       </div>
       <div class="row" id="entryShiftRow">
@@ -273,30 +273,30 @@
       <div class="agent-meta" id="agentEntryMeta"></div>
       <div class="field" id="fieldBet">
         <label data-i18n="bet_label">ထိုးငွေ (Bet)</label>
-        <input type="number" id="aeBet" inputmode="numeric" placeholder="0">
+        <input type="number" id="aeBet" inputmode="numeric" placeholder="0" autocomplete="off">
       </div>
       <div class="field" id="fieldPayout">
         <label data-i18n="payout_label">ပေါက်ငွေ (Hit Amt)</label>
-        <input type="number" id="aePayout" inputmode="numeric" placeholder="0">
+        <input type="number" id="aePayout" inputmode="numeric" placeholder="0" autocomplete="off">
       </div>
       <div class="field" id="fieldBet3d" style="display:none;">
         <label data-i18n="bet_label">ထိုးငွေ (Bet)</label>
-        <input type="number" id="aeBet3d" inputmode="numeric" placeholder="0">
+        <input type="number" id="aeBet3d" inputmode="numeric" placeholder="0" autocomplete="off">
       </div>
       <div class="field" id="fieldPayout3d" style="display:none;">
         <label data-i18n="payout_label">ပေါက်ငွေ (Hit Amt)</label>
-        <input type="number" id="aePayout3d" inputmode="numeric" placeholder="0">
+        <input type="number" id="aePayout3d" inputmode="numeric" placeholder="0" autocomplete="off">
       </div>
       <div class="field" id="fieldTd1Amt" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
           <label data-i18n="td1_amt_label" style="margin-bottom:0;">ရစရာ (+) / ပေးစရာ (−)</label>
           <button class="btn btn-outline" id="td1AmtSignBtn" onclick="toggleTd1AmtSign()" style="padding:4px 16px; font-size:18px; font-weight:700; line-height:1;">+</button>
         </div>
-        <input type="number" id="aeAmt1d" inputmode="numeric" placeholder="0">
+        <input type="number" id="aeAmt1d" inputmode="numeric" placeholder="0" autocomplete="off">
       </div>
       <div class="field" id="fieldTote" style="display:none;">
         <label data-i18n="tote_label">တွဒ်</label>
-        <input type="number" id="aeTote3d" inputmode="numeric" placeholder="0">
+        <input type="number" id="aeTote3d" inputmode="numeric" placeholder="0" autocomplete="off">
       </div>
       <div class="echo" id="aeEcho"></div>
       <div class="net-preview">
@@ -335,7 +335,7 @@
     </div>
     <div class="card">
       <label data-i18n="td3_label">ထွက်တဲ့ ရက် ရွေးပါ (၁ လမှာ ၁ ရက် နဲ့ ၁၆ ရက် ၂ ခါပဲ)</label>
-      <input type="date" id="td3Date">
+      <input type="date" id="td3Date" autocomplete="off">
       <div class="row" style="margin-top:10px;">
         <button class="btn btn-outline btn-block" onclick="setTd3DrawDay(1)" data-i18n="td3_day1">1 ရက်</button>
         <button class="btn btn-outline btn-block" onclick="setTd3DrawDay(16)" data-i18n="td3_day16">16 ရက်</button>
@@ -465,27 +465,27 @@
 <div class="modal-bg" id="agentModalBg">
   <div class="modal">
     <h2 id="agentModalTitle">အကောင့်အသစ်ထည့်ရန်</h2>
-    <input type="hidden" id="agentEditId">
+    <input type="hidden" id="agentEditId" autocomplete="off">
     <div class="row">
       <div style="flex:1;">
         <label data-i18n="name_label">အမည်</label>
-        <input type="text" id="agentName" data-i18n-ph="name_ph" placeholder="ဥပမာ - 11">
+        <input type="text" id="agentName" data-i18n-ph="name_ph" placeholder="ဥပမာ - 11" autocomplete="off">
       </div>
     </div>
     <div class="row">
       <div style="flex:1;">
         <label data-i18n="comm_label">ကော်မရှင် %</label>
-        <select id="agentComm"></select>
+        <select id="agentComm" autocomplete="off"></select>
       </div>
       <div style="flex:1;">
         <label data-i18n="rate_label">အဆ (ပေါက်ဆ)</label>
-        <select id="agentPayoutRate"></select>
+        <select id="agentPayoutRate" autocomplete="off"></select>
       </div>
     </div>
     <div class="row">
       <div style="flex:1;">
         <label data-i18n="type_label2">အမျိုးအစား</label>
-        <select id="agentType">
+        <select id="agentType" autocomplete="off">
           <option value="user" data-i18n="user_tag">ထိုးသား</option>
           <option value="akan" data-i18n="akan_tag">အကန်</option>
         </select>
@@ -496,11 +496,11 @@
       <div class="row">
         <div style="flex:1;">
           <label data-i18n="comm3d_label">ကော်% (3D)</label>
-          <select id="agentComm3d"></select>
+          <select id="agentComm3d" autocomplete="off"></select>
         </div>
         <div style="flex:1;">
           <label data-i18n="rate3d_label">အဆ (ပေါက်ချေး)</label>
-          <select id="agentRate3d"></select>
+          <select id="agentRate3d" autocomplete="off"></select>
         </div>
       </div>
       <div class="agent-meta" style="margin-top:4px;" data-i18n="tote_fixed">တွဒ်ဆ (Tote) — 10 ဆ ပုံသေ</div>
@@ -516,17 +516,17 @@
 <div class="modal-bg" id="td1PersonModalBg">
   <div class="modal">
     <h2 id="td1PersonModalTitle">1D အကောင့်အသစ် ထည့်ရန်</h2>
-    <input type="hidden" id="td1PersonEditId">
+    <input type="hidden" id="td1PersonEditId" autocomplete="off">
     <div class="row">
       <div style="flex:1;">
         <label data-i18n="name_label">အမည်</label>
-        <input type="text" id="td1PersonName" data-i18n-ph="name_ph" placeholder="ဥပမာ - 11">
+        <input type="text" id="td1PersonName" data-i18n-ph="name_ph" placeholder="ဥပမာ - 11" autocomplete="off">
       </div>
     </div>
     <div class="row">
       <div style="flex:1;">
         <label data-i18n="type_label2">အမျိုးအစား</label>
-        <select id="td1PersonType">
+        <select id="td1PersonType" autocomplete="off">
           <option value="user" data-i18n="user_tag">ထိုးသား</option>
           <option value="akan" data-i18n="akan_tag">အကန်</option>
         </select>
@@ -555,7 +555,7 @@
   <div class="modal">
     <h2 id="noteModalTitle">Note</h2>
     <div class="agent-meta" id="noteModalTotals" style="font-size:13px; color:#cbd3dd;"></div>
-    <input type="hidden" id="noteBal" value="">
+    <input type="hidden" id="noteBal" value="" autocomplete="off">
     <div class="reel-field">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
         <label data-i18n="note_bal_label" style="margin-bottom:0;">အကျန်</label>
@@ -626,7 +626,7 @@
         <label data-i18n="note_td1_bal_hint" style="margin-bottom:0;">ရစရာကျန် (+) / ပေးစရာကျန် (−)</label>
         <button class="btn btn-outline" id="td1NoteBalSignBtn" onclick="toggleTd1NoteBalSign()" style="padding:4px 16px; font-size:18px; font-weight:700; line-height:1;">+</button>
       </div>
-      <input type="number" id="td1NoteBalInput" inputmode="numeric" style="width:100%; padding:10px; font-size:18px; text-align:right; background:#0f172a; color:#fff; border:1px solid #334155; border-radius:8px;" oninput="updateTd1NoteBalEcho()">
+      <input type="number" id="td1NoteBalInput" inputmode="numeric" style="width:100%; padding:10px; font-size:18px; text-align:right; background:#0f172a; color:#fff; border:1px solid #334155; border-radius:8px;" oninput="updateTd1NoteBalEcho()" autocomplete="off">
     </div>
     <div class="echo" id="td1NoteBalEcho"></div>
     <div class="actions">
@@ -661,7 +661,7 @@
     <div class="agent-meta" style="font-size:13px; color:#cbd3dd;">Admin အတန်း ကော်မရှင် % — ထိရင် ပြင်လို့ရတယ်</div>
     <div class="reel-field">
       <label>ကော် %</label>
-      <input type="number" id="adminCommInput" inputmode="numeric" min="0" max="100" style="width:100%; padding:10px; font-size:18px; text-align:right; background:#0f172a; color:#fff; border:1px solid #334155; border-radius:8px;" oninput="updateAdminCommEcho()">
+      <input type="number" id="adminCommInput" inputmode="numeric" min="0" max="100" style="width:100%; padding:10px; font-size:18px; text-align:right; background:#0f172a; color:#fff; border:1px solid #334155; border-radius:8px;" oninput="updateAdminCommEcho()" autocomplete="off">
     </div>
     <div class="echo" id="adminCommEcho"></div>
     <div class="actions">
@@ -1777,11 +1777,11 @@ function openTd1Edit(personId, cutKey) {
     let e = td1Entries.find(x => x.date === d && x.agentId === personId);
     if (!e) return;
     let v = td1AmtOf(e, a ? a.type : 'user');
-    html += `<div class="td1-edit-row"><label>${td1Dow(d)} ${shortD(d)}</label><input type="number" data-td1-date="${d}" value="${v}"></div>`;
+    html += `<div class="td1-edit-row"><label>${td1Dow(d)} ${shortD(d)}</label><input type="number" data-td1-date="${d}" value="${v}" autocomplete="off"></div>`;
   });
   td1EditAdjKeys.forEach(k => {
     let v = td1AdjFor(personId, k.mondayStr, k.cut);
-    html += `<div class="td1-edit-row"><label>${t('td1_adj_label')} — ${k.label}</label><input type="number" data-td1-adj="${k.cut}" value="${v}"></div>`;
+    html += `<div class="td1-edit-row"><label>${t('td1_adj_label')} — ${k.label}</label><input type="number" data-td1-adj="${k.cut}" value="${v}" autocomplete="off"></div>`;
   });
   document.getElementById('td1EditTitle').textContent = name + t('td1_edit_suffix');
   document.getElementById('td1EditSub').textContent = cutLabel + ' · ' + shortD(td1EditDates[0]) + ' ~ ' + shortD(td1EditDates[td1EditDates.length - 1]);
@@ -2356,12 +2356,12 @@ function openNoteTd1Edit(personId, cutKey) {
     let e = td1Entries.find(x => x.date === d && x.agentId === personId);
     if (!e) return;
     let v = td1AmtOf(e, a ? a.type : 'user');
-    html += `<div class="td1-edit-row"><label>${td1Dow(d)} ${shortD(d)}</label><input type="number" data-td1-date="${d}" value="${v}"></div>`;
+    html += `<div class="td1-edit-row"><label>${td1Dow(d)} ${shortD(d)}</label><input type="number" data-td1-date="${d}" value="${v}" autocomplete="off"></div>`;
   });
   // Shared Adj. (same store as the 1D Total screen, Pho Dec 7 20:19).
   noteTd1EditAdjKeys.forEach(k => {
     let v = td1AdjFor(personId, k.mondayStr, k.cut);
-    html += `<div class="td1-edit-row"><label>${t('td1_adj_label')} — ${k.label}</label><input type="number" data-td1-adj="${k.cut}" value="${v}"></div>`;
+    html += `<div class="td1-edit-row"><label>${t('td1_adj_label')} — ${k.label}</label><input type="number" data-td1-adj="${k.cut}" value="${v}" autocomplete="off"></div>`;
   });
   document.getElementById('noteTd1EditTitle').textContent = name + t('td1_edit_suffix');
   document.getElementById('noteTd1EditSub').textContent = cutLabel + ' · ' + shortD(noteTd1EditDates[0]) + ' ~ ' + shortD(noteTd1EditDates[noteTd1EditDates.length - 1]);
@@ -3013,6 +3013,20 @@ if('serviceWorker' in navigator) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+</script>
+<script>/* Daily Ledger v1.0.14 */
+/* Autofill off (Pho Dec 15 22:38): Android Chrome "Auto-fill" bubble must not
+   appear on entry/board fields. Genuine credential fields (username /
+   current-password / new-password) keep their autocomplete so login works.
+   Dynamic fields are covered by the observer + focusin guard. */
+(function(){try{
+  var KEEP={username:1,'current-password':1,'new-password':1};
+  function fix(el){if(!el||!el.getAttribute)return;var a=(el.getAttribute('autocomplete')||'').toLowerCase();if(!KEEP[a])el.setAttribute('autocomplete','off');}
+  function scan(root){if(!root||!root.querySelectorAll)return;root.querySelectorAll('input,textarea,select').forEach(fix);}
+  scan(document);
+  if(window.MutationObserver&&document.body){new MutationObserver(function(ms){ms.forEach(function(m){if(m.addedNodes)m.addedNodes.forEach(function(n){if(n.nodeType===1){fix(n);scan(n);}});});}).observe(document.body,{childList:true,subtree:true});}
+  document.addEventListener('focusin',function(e){fix(e.target);},true);
+}catch(e){}})();
 </script>
 </body>
 </html>
