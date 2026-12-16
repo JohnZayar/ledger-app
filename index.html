@@ -2874,11 +2874,6 @@ function forgotPin() {
 })();
 
 // ---------- service worker ----------
-if('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
-  });
-}
 </script>
 
 <script>
@@ -3014,7 +3009,7 @@ if('serviceWorker' in navigator) {
   else boot();
 })();
 </script>
-<script>/* Daily Ledger v1.0.14 */
+<script>/* Daily Ledger v1.0.15 */
 /* Autofill off (Pho Dec 15 22:38): Android Chrome "Auto-fill" bubble must not
    appear on entry/board fields. Genuine credential fields (username /
    current-password / new-password) keep their autocomplete so login works.
@@ -3027,6 +3022,31 @@ if('serviceWorker' in navigator) {
   if(window.MutationObserver&&document.body){new MutationObserver(function(ms){ms.forEach(function(m){if(m.addedNodes)m.addedNodes.forEach(function(n){if(n.nodeType===1){fix(n);scan(n);}});});}).observe(document.body,{childList:true,subtree:true});}
   document.addEventListener('focusin',function(e){fix(e.target);},true);
 }catch(e){}})();
+</script>
+<script>
+/* App-open cache registration (Pho Dec 16): instant reopen from Viber.
+   Reloads once onto a new shell only if nothing typed yet. */
+(function () {
+  if (!('serviceWorker' in navigator) || location.protocol.indexOf('http') !== 0) return;
+  var t0 = Date.now(), dirty = false;
+  ['input', 'change', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, function () { dirty = true; }, true);
+  });
+  navigator.serviceWorker.addEventListener('message', function (e) {
+    if (!e.data || e.data.type !== 'shell-updated' || dirty) return;
+    if (Date.now() - t0 > 20000) return;
+    try {
+      if (sessionStorage.getItem('shellReloaded')) return;
+      sessionStorage.setItem('shellReloaded', '1');
+    } catch (err) {}
+    location.reload();
+  });
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js')
+      .then(function (r) { if (r.update) r.update().catch(function () {}); })
+      .catch(function () {});
+  });
+})();
 </script>
 </body>
 </html>

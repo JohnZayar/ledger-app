@@ -1,31 +1,70 @@
-const CACHE_NAME = 'ledger-cache-v3'; /* v1.2: Daily Ledger rename + new logo — bump so phones drop the old cached index.html/icons */
-const urlsToCache = ['./', './index.html'];
+/* App-open cache (Pho Dec 16): reopening from Viber must be instant.
+ * Stale-while-revalidate shell: cached index/app/style serve at once,
+ * network refreshes in the background; if the shell changed and the user
+ * has not typed yet, the page reloads once onto the new version.
+ * Same-origin GET only — PocketBase/bot API (cross-origin) never cached.
+ * Cache name is versioned per release; old caches deleted on activate.
+ * Web only: APK WebView (file://) has no serviceWorker, files are local. */
+const CACHE_NAME = 'ledger-cache-v1.0.15';
+const CACHE_PREFIX = 'ledger-cache-';
+const SHELL = [
+    './',
+    './index.html',
+    './manifest.json',
+];
 
-self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
-  );
-  self.skipWaiting();
+self.addEventListener('install', (e) => {
+    e.waitUntil(
+        caches.open(CACHE_NAME)
+            .then((c) => c.addAll(SHELL))
+            .then(() => self.skipWaiting())
+            .catch(() => self.skipWaiting())
+    );
 });
 
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(names =>
-      Promise.all(names.map(n => { if(n !== CACHE_NAME) return caches.delete(n); }))
-    )
-  );
-  self.clients.claim();
+self.addEventListener('activate', (e) => {
+    e.waitUntil(
+        caches.keys()
+            .then((keys) => Promise.all(
+                keys.filter((k) => k.indexOf(CACHE_PREFIX) === 0 && k !== CACHE_NAME)
+                    .map((k) => caches.delete(k))
+            ))
+            .then(() => self.clients.claim())
+    );
 });
 
-// Network-first so future updates deploy immediately; falls back to cache when offline.
-self.addEventListener('fetch', event => {
-  event.respondWith(
-    fetch(event.request)
-      .then(response => {
-        let clone = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-        return response;
-      })
-      .catch(() => caches.match(event.request))
-  );
+self.addEventListener('fetch', (e) => {
+    const req = e.request;
+    if (req.method !== 'GET') return;
+    const url = new URL(req.url);
+    if (url.origin !== self.location.origin) return;
+    if (req.headers.get('range')) return;
+    const isNav = req.mode === 'navigate';
+    e.respondWith(
+        caches.open(CACHE_NAME).then((cache) =>
+            cache.match(req, { ignoreSearch: isNav }).then((cached) => {
+                const net = fetch(req).then((res) => {
+                    if (res && res.ok) {
+                        const putReq = isNav ? new Request(new URL('./index.html', self.location.href).href) : req;
+                        const forCache = res.clone();
+                        const forCompare = res.clone();
+                        cache.put(putReq, forCache).catch(() => {});
+                        if (cached && (isNav || /\.(?:js|css|html)(?:\?|$)/.test(url.pathname + url.search))) {
+                            Promise.all([cached.clone().text(), forCompare.text()])
+                                .then(([oldText, newText]) => {
+                                    if (oldText !== newText) {
+                                        return self.clients.matchAll({ type: 'window' }).then((clients) => {
+                                            clients.forEach((cl) => cl.postMessage({ type: 'shell-updated' }));
+                                        });
+                                    }
+                                }).catch(() => {});
+                        }
+                    }
+                    return res;
+                }).catch(() => undefined);
+                e.waitUntil(net.catch(() => {}));
+                return cached || net.then((res) => res || cache.match('./index.html'));
+            })
+        )
+    );
 });
